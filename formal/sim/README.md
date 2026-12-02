@@ -765,15 +765,66 @@ known truth to recover; the dry run only shows that the pipeline runs and that a
 built to prefer the shortest version comes out as one. As in simulation 7, the reteller
 and the coder are models.
 
+### A second measure on the line-up's chains: a forced-choice reader (`s8_reader.py`)
+
+Written in a second session, and like the rest not yet run with a model. The line-up
+measures the advantage through the coder: which versions of each condition a retelling
+still fits. `s8_reader.py` asks the other question of the same retellings. A blind reader
+sees one retelling and four candidate sources, the original with its three near siblings
+or with its three far ones, and must name the one it descends from. It makes no
+retellings and reads only `llm/s8_lineup/`, so it cannot run before the line-up, and so
+not before the coder has passed the pilot.
+
+- **The measure** is the reader's edge over chance, `(4 · share correct − 1) / 3`. When
+  each of the four candidates is the source of equally many readings, that is the average,
+  over the twelve ordered pairs of candidates, of the advantage of the test "the reader
+  says x". In expectation it is therefore at most the largest advantage among those pairs.
+  It is not a lower bound for any one pair, and the figure from a sample is an estimate.
+  Six of the twelve pairs are between two siblings, which differ in two conditions; the
+  output gives the pairs with the original and the pairs between siblings apart.
+- **Why have it beside the coder.** The coder's advantage is computed from item codes by a
+  rule. The reader is a receiver who actually has to choose, so it also registers a
+  retelling that has moved onto a neighbouring source, and it has its own failings: a
+  model reader that leans on the original, or on a label. The output shows both leanings.
+  If coder and reader disagree about where the advantage goes, that is a finding about the
+  instrument.
+- **Safeguards**, from an independent review made before any call. The true source sits
+  under each of the four labels exactly four times in every cell of 16 readings, so a
+  reader that falls back on one label scores zero and not chance plus noise. Every reply
+  is kept; after two replies that are not a bare letter the reading is recorded without a
+  choice and counted as a quarter correct, so readings do not drop out where the reader
+  balks. Readings go to a file named after a stamp of the prompt, the layout of the
+  message, the labels, the ordering rule, the reader model and the materials, and each row
+  carries a hash of the text read, the time and the CLI flags. The script refuses to read
+  if the CLI would give the reader tools or the user's settings files. A fake reader can
+  write only into a dry-run folder.
+- **The fit** is `share correct = 1/4 + 3/4 · a · cʰ` by binomial likelihood over all hops
+  read. A first version fitted a line to the logarithm of the edge and left out hops at or
+  below chance; on simulated readers with a true factor of 0.5 to 0.7 it reported about
+  0.8 to 0.86. The present fit recovered 0.9 and 0.7 on simulated readers and returned
+  about 0.69 for a true 0.5: fast decay leaves one informative hop and is not pinned
+  down. The fitted `c` describes how one reader's average edge falls. It is not the
+  one-hop constant of `Noisy.lean`, which is a worst case over pairs and tests.
+- **Not done.** The row records the model asked for, not the model that answered. There is
+  no repeat reading of the same retelling, so noise in the reader is not separated from
+  noise in the chain. Near and far share the original's retellings; the output compares
+  them topic by topic for that reason.
+
+On fake data from the line-up's dry run the script reads 2,048 retelling-and-line-up
+pairs, resumes without repeating any, and gives the same rows whether run in one go or
+after `--limit 24`. That checks the plumbing and nothing else.
+
 ### Size and commands
 
 | Part | Retellings | Codings | Choices | Model calls |
 |---|---|---|---|---|
 | pilot | | 412 | | 412 |
 | lineup | 3,584 | 1,792 | | 5,376 |
+| reader, on the line-up's retellings | | | 2,048 | 2,048 |
 | selection: spread and inform | 1,152 | 1,152 | 384 | 2,688 |
 | selection: random | 288 | 288 | | 576 |
-| all | | | | 9,052 |
+| all, without the reader (`--part all`) | | | | 9,052 |
+| all, with the reader | | | | 11,100 |
 
 Simulation 7 was 2,880 calls. Run the pilot first and read it before the rest; the
 line-up refuses to start otherwise. The parts run separately, and the script asks before
@@ -787,6 +838,8 @@ python3 s8_lineup_selection_cli.py --dry-run --part all  # no model calls; check
 python3 s8_lineup_selection_cli.py --smoke               # 35 calls; prints every answer in full
 python3 s8_lineup_selection_cli.py                       # the pilot, 412 calls
 python3 s8_lineup_selection_cli.py --part lineup         # 5,376 calls
+python3 s8_reader.py --limit 24                          # a first 24 readings of the line-up, to look at
+python3 s8_reader.py                                     # the rest of the 2,048 readings
 python3 s8_lineup_selection_cli.py --part selection      # 3,264 calls
 python3 s8_lineup_selection_cli.py --analyze --part all  # redo the analysis of what is on disk
 python3 s8_check_intervals.py --runs 100                 # how far the intervals can be trusted
