@@ -1,0 +1,42 @@
+PILOT  411 of 412 texts coded (coder stamp 61ed1cabc6)
+
+unretold sources: 56 of 56 texts coded as themselves (168 of 168 slots); claim present in 56
+
+hand-written probes coded as intended: blurred 9 of 10, altered 2 of 7, dropped 2 of 2; the two conditions not probed coded as the original in 19 of 19
+  topic 1 slot 3 (altered): list [0, 1], changed False
+  topic 2 slot 3 (altered): list [0, 1], changed False
+  topic 4 slot 3 (blurred): list [0, 1, 2], changed False
+  topic 4 slot 1 (altered): list [0, 1], changed False
+  topic 6 slot 2 (altered): list [0, 1], changed False
+  topic 8 slot 3 (altered): list [0, 1, 2], changed True
+
+simulation 7's retellings of the originals (288): its code for a condition, against the list of this coder
+  kept      (579): only the original version 567, original or near 12
+  weakened  (183): only the original version 88, original or near 81, nothing left to tell them apart 13, only the original version, changed 1
+  dropped   (102): nothing left to tell them apart 99, original or near 3
+
+the original's side of the line-up on those retellings: share of conditions for which the receiver
+  can rule out the far version / the near version, against simulation 7's share present / in full
+  arm        hop    n   rules out far   present (s7)   rules out near   in full (s7)
+  careful10    1   72           0.903          0.917            0.792          0.722
+  careful10    2   72           0.917          0.917            0.792          0.681
+  careful10    3   72           0.861          0.861            0.694          0.653
+  careful10    4   72           0.833          0.847            0.681          0.583
+  careful10    5   72           0.778          0.806            0.653          0.583
+  careful10    6   72           0.750          0.778            0.625          0.542
+  punchy20     1   72           0.972          0.972            0.903          0.833
+  punchy20     2   72           0.931          0.944            0.861          0.792
+  punchy20     3   72           0.903          0.917            0.819          0.694
+  punchy20     4   72           0.875          0.903            0.764          0.694
+  punchy20     5   72           0.861          0.861            0.778          0.667
+  punchy20     6   72           0.861          0.861            0.750          0.597
+
+coded twice (48 retellings, 144 conditions): same list 135, same on ruling out the near version 139, same on ruling out the far version 139
+
+the pass rule (fixed before the pilot was run):
+  met      unretold sources coded as themselves: 1.0 (needs 0.964)
+  NOT MET  hand-written probes coded as intended: 0.684 (needs 0.8)
+  met      conditions simulation 7 coded 'kept' listed here as the original alone: 0.979 (needs 0.75)
+  met      conditions simulation 7 coded 'dropped' listed here as nothing left: 0.971 (needs 0.75)
+  met      same list when the same text is coded again: 0.938 (needs 0.85)
+  => not a full pilot, so no verdict

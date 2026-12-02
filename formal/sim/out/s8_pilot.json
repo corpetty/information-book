@@ -1,0 +1,405 @@
+{
+ "texts": 412,
+ "coded": 411,
+ "coder_stamp": "61ed1cabc6",
+ "unretold_sources": {
+  "texts": 56,
+  "texts_coded_as_themselves": 56,
+  "slots": 168,
+  "slots_right": 168,
+  "claim_coded_present": 56,
+  "wrong": []
+ },
+ "hand_written_probes": {
+  "probes": 19,
+  "as_intended_by_kind": {
+   "blurred": [
+    9,
+    10
+   ],
+   "altered": [
+    2,
+    7
+   ],
+   "dropped": [
+    2,
+    2
+   ]
+  },
+  "other_conditions_coded_as_the_original": 19,
+  "rows": [
+   {
+    "topic": 1,
+    "slot": 1,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 1,
+    "slot": 3,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": false,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 2,
+    "slot": 2,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 2,
+    "slot": 3,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": false,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 3,
+    "slot": 3,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 3,
+    "slot": 1,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 4,
+    "slot": 3,
+    "probe": "blurred",
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "as_intended": false,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 4,
+    "slot": 1,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": false,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 5,
+    "slot": 2,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 6,
+    "slot": 2,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 6,
+    "slot": 2,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": false,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 7,
+    "slot": 2,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 7,
+    "slot": 2,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 8,
+    "slot": 3,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 8,
+    "slot": 3,
+    "probe": "altered",
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": true,
+    "as_intended": false,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 2,
+    "slot": 1,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 3,
+    "slot": 1,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 5,
+    "slot": 3,
+    "probe": "dropped",
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 8,
+    "slot": 2,
+    "probe": "dropped",
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   }
+  ]
+ },
+ "against_the_codes_of_simulation_7": {
+  "retellings": 288,
+  "simulation_7_code_by_list": {
+   "kept": {
+    "only the original version": 567,
+    "original or near": 12
+   },
+   "weakened": {
+    "only the original version": 88,
+    "original or near": 81,
+    "nothing left to tell them apart": 13,
+    "only the original version, changed": 1
+   },
+   "dropped": {
+    "nothing left to tell them apart": 99,
+    "original or near": 3
+   }
+  }
+ },
+ "original_side": {
+  "careful10|1": {
+   "conditions": 72,
+   "rules_out_far": 0.903,
+   "s7_present": 0.917,
+   "rules_out_near": 0.792,
+   "s7_in_full": 0.722
+  },
+  "careful10|2": {
+   "conditions": 72,
+   "rules_out_far": 0.917,
+   "s7_present": 0.917,
+   "rules_out_near": 0.792,
+   "s7_in_full": 0.681
+  },
+  "careful10|3": {
+   "conditions": 72,
+   "rules_out_far": 0.861,
+   "s7_present": 0.861,
+   "rules_out_near": 0.694,
+   "s7_in_full": 0.653
+  },
+  "careful10|4": {
+   "conditions": 72,
+   "rules_out_far": 0.833,
+   "s7_present": 0.847,
+   "rules_out_near": 0.681,
+   "s7_in_full": 0.583
+  },
+  "careful10|5": {
+   "conditions": 72,
+   "rules_out_far": 0.778,
+   "s7_present": 0.806,
+   "rules_out_near": 0.653,
+   "s7_in_full": 0.583
+  },
+  "careful10|6": {
+   "conditions": 72,
+   "rules_out_far": 0.75,
+   "s7_present": 0.778,
+   "rules_out_near": 0.625,
+   "s7_in_full": 0.542
+  },
+  "punchy20|1": {
+   "conditions": 72,
+   "rules_out_far": 0.972,
+   "s7_present": 0.972,
+   "rules_out_near": 0.903,
+   "s7_in_full": 0.833
+  },
+  "punchy20|2": {
+   "conditions": 72,
+   "rules_out_far": 0.931,
+   "s7_present": 0.944,
+   "rules_out_near": 0.861,
+   "s7_in_full": 0.792
+  },
+  "punchy20|3": {
+   "conditions": 72,
+   "rules_out_far": 0.903,
+   "s7_present": 0.917,
+   "rules_out_near": 0.819,
+   "s7_in_full": 0.694
+  },
+  "punchy20|4": {
+   "conditions": 72,
+   "rules_out_far": 0.875,
+   "s7_present": 0.903,
+   "rules_out_near": 0.764,
+   "s7_in_full": 0.694
+  },
+  "punchy20|5": {
+   "conditions": 72,
+   "rules_out_far": 0.861,
+   "s7_present": 0.861,
+   "rules_out_near": 0.778,
+   "s7_in_full": 0.667
+  },
+  "punchy20|6": {
+   "conditions": 72,
+   "rules_out_far": 0.861,
+   "s7_present": 0.861,
+   "rules_out_near": 0.75,
+   "s7_in_full": 0.597
+  }
+ },
+ "coded_twice": {
+  "retellings": 48,
+  "conditions": 144,
+  "same_list": 135,
+  "same_on_ruling_out_near": 139,
+  "same_on_ruling_out_far": 139
+ },
+ "pass_rule": {
+  "unretold sources coded as themselves": {
+   "needed": 0.964,
+   "got": 1.0,
+   "met": true
+  },
+  "hand-written probes coded as intended": {
+   "needed": 0.8,
+   "got": 0.684,
+   "met": false
+  },
+  "conditions simulation 7 coded 'kept' listed here as the original alone": {
+   "needed": 0.75,
+   "got": 0.979,
+   "met": true
+  },
+  "conditions simulation 7 coded 'dropped' listed here as nothing left": {
+   "needed": 0.75,
+   "got": 0.971,
+   "met": true
+  },
+  "same list when the same text is coded again": {
+   "needed": 0.85,
+   "got": 0.938,
+   "met": true
+  }
+ },
+ "passed": false
+}

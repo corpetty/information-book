@@ -585,6 +585,44 @@ instructions and run the pilot again: codings are filed under a stamp of the cod
 instructions, so the new pilot starts clean, and the line-up will not start until the
 coder it would use has passed.
 
+**Run on 2 December 2026 (coder stamp `61ed1cabc6`): not passed.** Four of the five
+conditions were met and the probes were not. Nothing after the pilot has been run.
+
+| | Needed | Got |
+|---|---|---|
+| Unretold sources coded as themselves | 54 of 56 | 56 of 56 |
+| Hand-written probes coded as intended | 16 of 20 | 13 of 19 coded |
+| "Kept" in simulation 7, the original alone here | 75% | 97.9% (567 of 579) |
+| "Dropped" in simulation 7, nothing left here | 75% | 97.1% (99 of 102) |
+| Same list when coded again | 85% | 93.8% (135 of 144) |
+
+- The script prints "not a full pilot, so no verdict", because one probe never got a
+  usable reply in two runs (411 of 412 texts coded). The verdict does not hang on it: with
+  that probe counted as a success the probes would stand at 14 of 20.
+- The failure is the altered detail. Blurred probes were coded as intended in 9 of 10 and
+  dropped ones in 2 of 2, altered ones in 2 of 7. In four of the five altered failures the
+  list was the intended one, the original and the near version and never the far one, and
+  only the "changed" flag was missing: the coder read "about 4 points", between 3 and 5,
+  as a vaguer wording and not as another number. In the fifth it set the flag and listed
+  all three versions. The line-up's advantage is computed from the lists; the flag is
+  only reported. Whether that makes the failure tolerable is a judgement the pass rule was
+  written to keep from being made after the fact.
+- The unusable replies. The script does not keep a reply it cannot read, so the probe that
+  failed was asked six more times outside the pilot, with the same prompt. Two of the
+  six replies gave one answer, then "Wait", an argument, and a second answer with a
+  different "changed" list; the parser takes everything from the first brace to the last
+  and rejects it. One reply was empty. The three usable ones listed the original and the
+  near version once and all three versions twice, all with the flag. So on an
+  altered detail this coder is unsure, and its first answer is not always its last.
+- On simulation 7's retellings the original's side of the line-up fell as expected: the
+  share of conditions for which a receiver can rule out the far version went from 0.90 to
+  0.75 over six hops at 10 words and from 0.97 to 0.86 under the punchy instruction, close
+  to that run's share of conditions present; for the near version from 0.79 to 0.63 and
+  from 0.90 to 0.75.
+
+The pilot was 428 model calls over two runs ($2.05 as the CLI reports it); the ten
+diagnostic calls are not in its files.
+
 ### Part "lineup": two sources that differ in one condition
 
 For each topic there are seven source texts: the original (variant A of simulation 6) and
