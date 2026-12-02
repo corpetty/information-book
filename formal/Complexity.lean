@@ -24,6 +24,7 @@ import Complexity.Guessing
 import Complexity.Plain
 import Complexity.Lossy
 import Complexity.Noisy
+import Complexity.Emergence
 import Complexity.Instances.Kolmogorov
 import Complexity.Instances.PrefixMachine
 import Complexity.Instances.Shannon

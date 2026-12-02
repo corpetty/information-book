@@ -5,7 +5,8 @@ Seven simulations around [`Complexity/Lossy.lean`](../Complexity/Lossy.lean) and
 runs show where the bounds are tight, where they are silent, what happens in settings that
 are not formalized (trees, many routes), and whether the experiments proposed for the book
 could tell the models apart. The last two use a language model as the reteller. None of
-them is evidence about how people retell things.
+them is evidence about how people retell things. An eighth is written and not yet run
+(section 8).
 
 Run any of them with `python3 s1_tightness.py` and so on (numpy, scipy, matplotlib). Numbers
 land in `out/*.json`, figures in `out/*.png`. Random seeds are fixed. Simulation 5 reads the
@@ -26,6 +27,7 @@ better than chance the best test on the outcome tells which one was sent (1 is c
 | 5 | What does the budget-against-tolerance curve look like for real text? | With a lexical distance the budget rises steadily across the usable range of tolerance, about one bit per 0.05. The book's claims need fewer balls than unstructured points, provably so at tolerance 0.2 and below |
 | 6 | What does a language model do as reteller? (pilot, 160 retellings) | It cuts the text at the first retelling and is noisy, not a fixed function. Conditions survived about as well as the claim. Its "erosion that stops after two hops" recurred at 20 words in the larger run and did not hold at a tighter limit or under other instructions |
 | 7 | The same with 1,440 retellings, three word limits and two other instructions | With words to spare almost no condition disappears in six hops (none at 40 words, 3 of 144 at 20), though some lose their specifics. Under a tight limit or a "punchy" instruction, a condition is lost at 2.6 to 2.8% per hop after the first and was still being lost at hops 4 to 6. In those two arms messages arriving intact fall to about one in ten, while by the coding the source stays identifiable in every one of the 1,440. The claim outlasts its conditions by 11 to 15 points there, and is never stripped of them. In one coder's sample, 16 of 150 retellings say something materially different from the source, 13 of them with every item still coded present; 11 of the 16 come from two originals |
+| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | Not yet run. The script, its materials, a 412-call pilot of the coder with a pass rule fixed in advance, and what simulation 7 leads one to expect are in section 8. On fake data with known loss rates the line-up analysis recovers them without bias, with intervals that hold the truth about 90% of the time where they claim 95% |
 
 ## 1. How loose is the product law? (`s1_tightness.py`)
 
@@ -132,7 +134,11 @@ Two routes with a fair-coin fallback give exactly what one gives
 (`Noisy.two_routes_no_gain_bool`), though a third route does help; the proved bound
 (`Noisy.two_routes_le`) is exactly attained when the fallback never gives the original
 (`Noisy.two_routes`). The number of routes needed to hold the line grows like `c^(−2n)` in
-the first case and `c^(−n)` in the second. Either way, redundancy has to grow exponentially
+the first case and `c^(−n)` in the second. The second is now proved as a floor: `k` routes
+through contracting hops allow advantage at most `1 − (1 − cⁿ)^k ≤ k cⁿ`
+(`Noisy.routes_le_pow`), and fading hops whose fallback never gives the original attain it
+(`Noisy.routes_fade`); the last column's second figure is the least `k` that formula
+allows. Either way, redundancy has to grow exponentially
 with depth.
 
 ## 4. What the proposed experiments can separate (`s4_design.py`)
@@ -402,7 +408,9 @@ hop 6.
   left after about 59 hops in `careful10` (43 to 87 over the interval of the rate) and 55
   in `punchy20` (31 to 157). The kinds of condition are not lost at equal rates, so even
   that is rough: some tens of hops, perhaps 30 to 150. An extrapolation to plan with, not a
-  result.
+  result. It assumes a constant rate; published chains of 100 steps find loss front-loaded
+  and then a plateau (see "Prior work" below), which would make the true figure larger or
+  the loss never complete.
 - **Across the arms survival rises with length, with one exception.** At hop 6: 13 words
   and 83% of conditions present (`careful10`), 16 and 85% (`punchy20`), 19 and 98%
   (`careful20`), 27 and 100% (`careful40`). "Punchy" shortened the text, and its effect
@@ -532,6 +540,364 @@ python3 s7_llm_chains_cli.py --analyze    # redo the first analysis of what is o
 python3 s7_more.py                        # the second pass: intervals, coding checks, second coder
 ```
 
+## 8. Written, not yet run: a coder pilot, a line-up that can fail, and selection (`s8_materials.py`, `s8_lineup_selection_cli.py`)
+
+Simulation 7 left two gaps. The source of a retelling stayed identifiable in all 1,440
+retellings, because its two candidate sources shared no condition, so one surviving
+condition was enough. And nothing chose between versions: every retelling was passed on.
+This script has a part for each, and a pilot to run first. None of it has been run with a
+model. What follows is the design, what simulation 7 leads one to expect, and checks on
+fake data. An independent reviewer went through the script twice before any call was
+spent; what that changed is in the design below.
+
+### Part "pilot": is the coder usable? (412 calls, no retellings)
+
+The line-up below rests on one coder's reading of specifics, the judgement on which two
+model coders agreed only fairly in simulation 7 (kappa 0.69). The pilot tries that coder on
+texts whose answer is known or already coded:
+
+- the 56 unretold source texts, each of which must come back as its own three versions;
+- 20 hand-written retellings: 10 with a detail blurred ("older adults", "rodents"), 8 with
+  a detail altered to a specific that is in no version ("about 4 points" between 3 and 5),
+  and 2 with a detail left out;
+- the 288 retellings of simulation 7 that descend from the originals used here
+  (variant A, `careful10` and `punchy20`), which already carry that run's codes; the 48 of
+  them at hop 6 are coded a second time with the questions in another order.
+
+It reports how many sources and probes are coded as intended, a table of simulation 7's
+code against this coder's list, how often the coder agrees with itself, and the original's
+side of the line-up at hops 1 to 6, which tests the expectations below directly.
+
+The pass rule, fixed before any output exists:
+
+| | Needed |
+|---|---|
+| Unretold sources coded as themselves | 54 of 56 |
+| Hand-written probes coded as intended | 16 of 20 |
+| Conditions simulation 7 coded "kept" that this coder lists as the original alone | 75% |
+| Conditions simulation 7 coded "dropped" that this coder lists as nothing left | 75% |
+| Same list when the same text is coded again | 85% |
+
+The first two are about texts whose answer is known. The next two are agreement with
+another model's coding, which is not the truth. The thresholds are my judgement of what a
+usable coder looks like, not derived from anything. If the coder fails, revise its
+instructions and run the pilot again: codings are filed under a stamp of the coder's
+instructions, so the new pilot starts clean, and the line-up will not start until the
+coder it would use has passed.
+
+### Part "lineup": two sources that differ in one condition
+
+For each topic there are seven source texts: the original (variant A of simulation 6) and
+six siblings that each replace one of its three conditions.
+
+- Three siblings are *near*. Twelve of the 24 near versions are *numeric*: the same
+  condition with another number or amount ("adults over 75" for "adults over 65", "ten
+  weeks" for "four weeks"), so that a vaguer wording ("older adults", "a matter of
+  weeks") covers both. The other twelve are *categorical*: another member of the same category
+  ("rats" for "mice", "east side" for "north side", "picked by their managers" for
+  "volunteered"), where a covering wording may not exist. The two are reported apart.
+- Three are *far*: a different condition of the same kind ("office workers under 40"). It
+  is the condition of variant B, except in three places where variant B's condition
+  contradicted the rest of the text (a word-list test for mice, English counties for
+  laboratory colonies) or differed from the original only in a number.
+
+Chains run under `careful10` and `punchy20`, the two arms of simulation 7 that lost most,
+with the same instructions, 2 chains per source, for 16 hops. They are coded at hops 1, 2,
+3, 4, 6, 8, 12 and 16. Sixteen hops because published chains are reported to find loss
+front-loaded and then a plateau (see "Prior work", which I have at second hand), and six
+or eight hops cannot tell that from a steady rate.
+
+The coder sees a retelling and, for each of the three conditions, its three versions, and
+lists the versions the retelling still fits: one, two, or all three (nothing left to tell
+them apart). If the retelling states the detail with a specific that is in no version, the
+coder lists the closest and flags the detail as changed; the flag is reported and does not
+enter the scoring. The coder is told not to guess.
+The order of the questions and of the versions is shuffled for every coding.
+
+From those lists the script works out a receiver who is told "the source was the original
+or this sibling" and must say which. The receiver is right when only the true version is
+still possible, wrong when only the other one is, and flips a coin otherwise. The
+*advantage* reported is the difference between how often that receiver says "original"
+when the original was sent and when the sibling was sent, from the original's own chains
+and the sibling's. It is 1 when the two are always told apart and 0 when the retelling
+says nothing about which it was.
+
+How this relates to `Noisy.lean`. For one pair it is the difference in the mean of a test
+with values 0, ½ and 1, which is the left side of `Noisy.spread_chain_le_of_contracts`
+(and of `Noisy.spread_chain_le` for forgetting hops; `Noisy.guess_le` is the same for a
+test that is a set). But it is the advantage of one cautious test, averaged over 24 pairs.
+That is a lower bound on what the best test could do, and its rate of decay need not be
+the best test's.
+
+A second estimate pools the original's side over the five sources that hold the original
+condition (the original and the four siblings that changed another condition). It is more
+precise, and it is an advantage between two originals only if what the other conditions
+are makes no difference to this one. The script reports that difference; the headline
+figures do not pool.
+
+What the part can show:
+
+- **How fast the advantage falls with depth**, as a factor per hop, for near and for far
+  pairs.
+- **Forgetting or drift** (recommendation 2 below). If near and far pairs lose advantage
+  at the same rate, the reteller forgets: what it falls back on does not depend on what it
+  was told. If near pairs go first, it drifts: details blur before they vanish. The
+  numeric near versions carry this test; a categorical near version may behave like a far
+  one.
+- **Whether the decay slows**, by the factor fitted over hops 8 to 16 against the factor
+  fitted over hops 1 to 8. One constant per hop gives the same factor in both.
+- **What became of the condition**: kept, blurred so that only the far version is ruled
+  out, gone, changed to another specific, or turned into another version.
+
+What it cannot show: that the chain law is true or false of this reteller. The constant in
+`Noisy.advantage_le_of_contracts` is a worst case over every pair of versions a hop might
+be given. Simulation 7 found two sources that stayed perfectly distinguishable after six
+hops, so by the coding that worst case is 1 for this reteller and the bound says nothing
+about it. What the run tests is a model in which each condition fades on its own with one
+constant, through two of its consequences: the same factor early and late, and the same
+factor for near and far pairs. (The fading hop of `Noisy.lean` acts on whole ideas and
+gives the same `cⁿ` for every pair of originals; simulation 7 already rules that out for
+whole texts.)
+
+**Expected from simulation 7, written before the run.** If the line-up is decided by the
+one condition that differs, the receiver tells a far pair apart from the original's side
+while the original's condition is present in any form, and from the sibling's side while
+the sibling's is. So the far advantage is the mean of the two shares present, taken here
+from variants A and B of simulation 7. A near pair is told apart at least while the
+condition is there in full and at most while it is present. Intervals resample the eight
+topics; hop 16 carries the mean rate of hops 1 to 6 forward.
+
+| Arm | Pair | Hop 1 | Hop 6 | Hop 16, at a constant rate |
+|---|---|---|---|---|
+| careful10 | far | 0.94 (0.90 to 0.98) | 0.83 (0.77 to 0.88) | 0.63 (0.53 to 0.72) |
+| careful10 | near, at least | 0.72 (0.61 to 0.86) | 0.54 (0.46 to 0.62) | 0.30 (0.18 to 0.52) |
+| careful10 | near, at most | 0.92 (0.83 to 0.99) | 0.78 (0.71 to 0.83) | 0.56 (0.44 to 0.69) |
+| punchy20 | far | 0.99 (0.96 to 1.00) | 0.85 (0.76 to 0.93) | 0.64 (0.46 to 0.84) |
+| punchy20 | near, at least | 0.83 (0.69 to 0.94) | 0.60 (0.47 to 0.72) | 0.31 (0.21 to 0.44) |
+| punchy20 | near, at most | 0.97 (0.93 to 1.00) | 0.86 (0.78 to 0.93) | 0.68 (0.54 to 0.84) |
+
+The factors these imply are about 0.97 per hop for far pairs and about 0.94 for near pairs
+at their lower edge. So most of what the line-up will show at hops 1 to 6 is forecast, and
+the pilot checks the original's side of it. The script computes the expectations from the
+data of simulation 7, draws them next to the result, and reports the result minus the
+expectation with an interval that resamples the same eight topics for both. A surprise is
+such an interval excluding zero: for far pairs, for near pairs against their lower edge
+from below, or against their upper edge from above. With intervals that hold the truth
+nine times in ten and eight coded hops, one exclusion at one hop is weak; a run of them is
+not. The other surprises would be near and far pairs falling at the same rate, and
+whatever hops 8 to 16 show, where the constant rate and the plateau of prior work part
+company. These are expectations from one coding scheme about another, both applied by a
+model.
+
+**Checks on fake data** (`--dry-run`). A fake reteller drops each condition with a set
+probability per hop and blurs it with another, so the true advantage is known: `0.94ⁿ`
+for far pairs and `0.84ⁿ` for near ones, or `0.97ⁿ` and `0.94ⁿ` as simulation 7 leads one
+to expect. Over about 320 fake runs of one arm at each setting (`s8_check_intervals.py`
+repeats this):
+
+- The estimates are unbiased: mean fitted factors 0.939 and 0.836, and 0.970 and 0.940
+  (400 resamples per interval in these runs, 2,000 in the script).
+- **The intervals are too narrow.** With eight topics, the nominal 95% bootstrap interval
+  held the true value in 86 to 94% of runs, about 90% on average. Read every interval in
+  the output as roughly a 90% interval. Real topic differences can only make this worse.
+- The difference between the far and the near factor was detected (interval excluding
+  zero) in every run at 0.94 against 0.84 and in 97% of runs at 0.97 against 0.94.
+- The check for slowing decay cried wolf: with no slowing in the fake data, its interval
+  excluded zero in 10 to 14% of runs. A slowing has to be clear to count. In the
+  reviewer's runs it caught a loss that stops dead after hop 8 every time, and a loss
+  rate that halves after hop 8 in 40% of runs for far pairs and 59% for near ones.
+
+These are upper bounds on what a real run can resolve: the fake reteller has no
+differences between topics and the fake coder makes no errors.
+
+Safeguards. Before any run the script tests itself with no model call: a stand-in coder
+that answers from the prompt alone must return each of the 56 sources as its own three
+versions, and replies with two labels, malformed replies and selector replies that are not
+a bare number must be read correctly. Codes are stored as version numbers in the order of
+the materials, not in the order the coder saw, which is the step that went wrong in
+simulation 7. Every row records the model asked for and a stamp of what it depends on:
+retellings the retelling instructions and the sources, codings the coder's instructions and
+the versions, plus a hash of the text coded. A coding whose text has changed is done
+again. The summary prints how many chains reached the last hop and names any cell with a
+coding missing. Ctrl-C, or any error, stops after the calls in flight.
+
+### Part "selection": three versions offered, one passed on
+
+At each hop the current version is retold three times, once each under `careful40`,
+`careful20` and `punchy20`. In simulation 7 those three, each on its own, kept 100%, 98%
+and 85% of conditions present at hop 6, and 95%, 82% and 56% in full. A selector sees the
+three in random order and picks one, which becomes the next hop's input. Three selectors:
+
+- **spread**: "Which one is most likely to spread by word of mouth?"
+- **inform**: "Which one would you most want to be told, if you had to decide something on
+  the basis of it?"
+- **random**: no question; each kind of reteller is picked equally often along a chain.
+
+The 16 originals of simulation 7, 2 chains each for spread and inform and 1 for random,
+6 hops. Every offered version is coded with the scheme of simulation 7. A selector's reply
+is used only if it is a bare number, and it is stored.
+
+What is reported: which reteller's version is picked, against one in three; the picked
+version against the mean of the three offered, in words, conditions present and conditions
+in full; where the three differ in conditions in full, how often the one picked has the
+fewest and the most, against what a uniform pick would score on the same choices; how
+often each kind is picked when it has strictly the fewest conditions and when it has not;
+the state of the version passed on at each hop; and the differences between the three
+selectors at hop 6.
+
+The book's prediction is directional: asked what would spread, the selector picks the
+short punchy version more than one time in three, and the chain ends with fewer conditions
+than under "inform" or "random". The human evidence on whether caveats cost spread is
+mixed (see "Prior work"), so this is not a foregone result. If "spread" shows no
+preference for the version with fewer conditions, selection for shareability does not cost
+conditions in this instrument. If the selectors pick alike, the selector is not responding
+to the question.
+
+Limits, before any result. The selector is a language model answering a hypothetical; it
+measures what a model says would spread, not what spreads. The punchy version differs from
+the others in wording as well as in conditions, so a preference for it cannot be put down
+to either; the split by whether it has the fewest conditions helps a little, and
+`--offered punchy20,punchy20,punchy20` offers three versions from one instruction. Three
+versions and one selector per hop is not an audience. With 32 chains for spread, 32 for
+inform and 16 for random, the run can see a large difference at hop 6 (the three retellers alone differ by 15 points in
+conditions present and 39 in full) and not a small one. On fake data this part has no
+known truth to recover; the dry run only shows that the pipeline runs and that a selector
+built to prefer the shortest version comes out as one. As in simulation 7, the reteller
+and the coder are models.
+
+### Size and commands
+
+| Part | Retellings | Codings | Choices | Model calls |
+|---|---|---|---|---|
+| pilot | | 412 | | 412 |
+| lineup | 3,584 | 1,792 | | 5,376 |
+| selection: spread and inform | 1,152 | 1,152 | 384 | 2,688 |
+| selection: random | 288 | 288 | | 576 |
+| all | | | | 9,052 |
+
+Simulation 7 was 2,880 calls. Run the pilot first and read it before the rest; the
+line-up refuses to start otherwise. The parts run separately, and the script asks before
+starting. `--hops 8 --judge-hops all` gives the
+line-up at 3,584 calls; `--chains`, `--arms`, `--sel-chains`, `--random-chains`,
+`--sel-hops` and `--selectors` make either part smaller.
+
+```
+python3 s8_materials.py --texts                          # the versions and the 56 source texts
+python3 s8_lineup_selection_cli.py --dry-run --part all  # no model calls; checks the analysis
+python3 s8_lineup_selection_cli.py --smoke               # 35 calls; prints every answer in full
+python3 s8_lineup_selection_cli.py                       # the pilot, 412 calls
+python3 s8_lineup_selection_cli.py --part lineup         # 5,376 calls
+python3 s8_lineup_selection_cli.py --part selection      # 3,264 calls
+python3 s8_lineup_selection_cli.py --analyze --part all  # redo the analysis of what is on disk
+python3 s8_check_intervals.py --runs 100                 # how far the intervals can be trusted
+```
+
+## Prior work, checked after simulation 7
+
+Simulations 6 and 7 were designed without a literature search, which the rule this library
+follows elsewhere forbids. One was done before simulation 8 is run: a research subagent
+made about 37 searches and read the papers below, in full text unless marked. I did not
+read them myself. A second pass confirmed that the first and the last of them exist with
+the titles and abstracts given; the figures were not checked a second time. Citations are
+at the end of the section.
+
+**Language models in chains.**
+
+- *Ghafouri and Ferrara (2026, preprint)* is the closest. Chains of 100 steps, 100
+  replications, agents told to share the important parts of a 195-word news item with 26
+  annotated elements. About 9 of 26 survive at step 100, two-thirds of the loss falls in
+  the first 20 steps, and then there is a plateau. Hedges have a half-life of about one
+  step. Across ten texts on one topic, from hedged to assertive, the spread in
+  assertiveness collapses toward a moderate default: hedged texts become firmer and
+  assertive ones milder. (Body read through a summarising fetch.)
+- *Acerbi and Stubbersfield (2023)*: three-step chains with a "summarise, shorter" prompt;
+  most change at the first step, then stable. *Mohamed et al. (2025)*: 100-step
+  translation and rephrasing chains; near-zero temperature and tighter prompts largely
+  stop the decay after two steps. *Perez et al. (2024)*: 50 generations, six models; every
+  measured property (toxicity, sentiment, difficulty, length) converges to an attractor,
+  and how strongly the seed still matters is measured by a regression slope.
+- Single-pass work on what summaries do to qualified claims: *Peters and Chin-Yee (2025)*
+  find model summaries of research nearly five times as likely as expert ones to
+  generalise beyond the source; *Belem et al. (2026)* find rewriting raises expressed
+  certainty more often than it lowers it; *Nnamdi et al. (2026)* find that the commonest
+  distortion is omitting a qualified claim, with "scope shift" a separate, rarer category;
+  *Isch and Jennings (2026)* find summaries that stay technically correct while inflating
+  causal reach. (The last three: abstract and parts.)
+
+**People in chains.**
+
+- *Kreiss, Franke and Degen (2019)*: crime stories with hedged evidence, five generations.
+  The share of hedges falls each generation, and length falls from about 159 words to
+  about 25.
+- *Moussaïd, Brighton and Gaissmaier (2015)*: spoken chains of up to ten people about a
+  health risk, 61 coded units. The chance that a unit disappears at a step is high for the
+  first two people and then levels at about 0.2.
+- *Graeber, Noy and Roth (2025, discussion paper)*: one hop, over 5,000 people, spoken
+  relay of a forecast with incentives for accuracy. Listeners lose 34% of their
+  sensitivity to the claim's direction and 91% of their sensitivity to its reliability;
+  nearly every relayed message states the claim and about a third mention reliability.
+  (Introduction read.)
+- *Sumner et al. (2014, 2016)*, which the book's experiment note already builds on:
+  caveats appear in about one press release in seven, and a news story carries one about
+  half the time when the release did and about one time in ten when it did not.
+
+**Selection.** *Stavrova et al. (2024)*: in 2.16 million tweets about scientific findings,
+more uncertain messages are shared less, by about 4% per standard deviation within a user;
+in an experiment with model-written certain and uncertain versions of one message, people
+are less willing to share the uncertain one (d = 0.22). Against that, Sumner et al. (2016)
+find caveats do not reduce news uptake, *Berger and Milkman (2012)* find longer articles
+more often make the most-emailed list, and *Heath, Bell and Sternberg (2001)* find
+plausibility raises willingness to pass a story on while complex plots lower it.
+
+**What this does to the results above.**
+
+- *The claim outlasting its conditions* is the best supported of the findings here, and
+  far stronger in people after one hop (34% against 91%) than the 11 to 15 points seen in
+  simulation 7 after six.
+- *The shape of the loss.* Simulation 7 reports a condition still being lost at hops 4
+  to 6, and an extrapolation at a constant rate. Prior chains, in models and in people,
+  find loss front-loaded and then a plateau; six hops cannot tell a steady rate from the
+  early part of such a curve. The extrapolation to "some tens of hops" assumes the shape
+  prior work argues against, and should be read as an upper end of how fast, not as an
+  estimate.
+- *How fast.* A half-life of one step for hedges under an open instruction, and about 0.2
+  per step for units in spoken human chains, are both far above the 3% per hop seen here.
+  People in these studies also shorten much more (159 words to 25) than the model did
+  under "at most 10 words" (33 to 13). The model with the text in front of it is a much
+  more faithful reteller than a person, which is one more reason none of this is evidence
+  about people.
+- *Kept every item and changed the message* (16 of 150 in the second coder's sample) has
+  single-pass analogues in the work on generalisation and inflated causal reach. The
+  shift need not inflate the claim. In one example of section 7 a limitation became a
+  verdict against the claim, which weakens it, and Ghafouri and Ferrara find hedged and
+  assertive texts both moving toward a moderate default.
+- *What simulation 8 would add.* The search found no test of which of two near-identical
+  sources a retelling came from as a function of depth, no estimate of how fast that
+  distinguishability contracts per hop for text, no chain in which a selector chooses
+  among whole retellings at each hop, and no multi-hop tracking of scope conditions as
+  their own category. Simulation 8 would give the first, a lower bound on the second for
+  chosen pairs and one test, and the third. That is three targeted searches for each of
+  the first three, in a literature that moved fast in 2026; it is "not found", not "new".
+  On selection the human evidence is mixed, so the book's directional prediction is not a
+  foregone result.
+
+Sources, as given by the subagent:
+Acerbi and Stubbersfield, *PNAS* 120(44), 2023 ·
+Belem et al., arXiv:2606.07951, 2026 ·
+Berger and Milkman, *J. Marketing Research* 49(2), 2012 ·
+Ghafouri and Ferrara, arXiv:2602.17674, 2026 ·
+Graeber, Noy and Roth, ECONtribute Discussion Paper 371, 2025 ·
+Heath, Bell and Sternberg, *JPSP* 81(6), 2001 (working-paper version read) ·
+Isch and Jennings, ACL 2026 ·
+Kreiss, Franke and Degen, *Proc. CogSci* 41, 2019 ·
+Mohamed et al., arXiv:2502.20258, 2025 ·
+Moussaïd, Brighton and Gaissmaier, *PNAS* 112(18), 2015 ·
+Nnamdi et al., AACL 2026 ·
+Perez et al., arXiv:2407.04503, 2024 ·
+Peters and Chin-Yee, *R. Soc. Open Sci.*, 2025, doi 10.1098/rsos.241776 ·
+Stavrova et al., *PNAS Nexus* 3(10), 2024 ·
+Sumner et al., *BMJ* 349:g7015, 2014, and *PLoS ONE* 11(12), 2016.
+
 ## What this changes for the book's experiments
 
 1. **Measure advantage, in a line-up.** Ask receivers to pick the original out of a fixed
@@ -559,7 +925,8 @@ python3 s7_more.py                        # the second pass: intervals, coding c
 7. **Make the line-up hard, and the chain long or the budget tight.** With two variants
    that share no condition, the source stayed identifiable through six hops in every arm,
    so nothing was learned about how the advantage decays. Variants that differ in one
-   condition, or a line-up of several, would put the measure where it can move.
+   condition, or a line-up of several, would put the measure where it can move. Simulation 8
+   is written to do this with a language model.
 8. **Code what the message says, not only which items survive.** In one coder's sample,
    16 of 150 retellings said something materially different from the source, 13 of them
    with the claim and every condition still coded present: a limitation turned into a

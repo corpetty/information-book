@@ -199,8 +199,9 @@ theorem eval_map {Y : Type w'} {algX : S.Alg X} {algY : S.Alg Y} (h : X → Y)
 
 /-- **Homomorphisms never increase complexity.** Coarse-grainings, abstractions,
 quotients, readouts and observables that commute with the operations can only make
-objects simpler. Emergence – a macroscopic description strictly simpler than any
-microscopic one – is the case of strict inequality. -/
+objects simpler. Strict inequality is not yet emergence: it holds for almost any
+coarse-graining, the constant one included. `Emergence.lean` asks the further question
+whether the coarse description has a law of its own. -/
 theorem treeK_map_le {Y : Type w'} {algX : S.Alg X} {algY : S.Alg Y} (R : S.CostRule) (h : X → Y)
     (hh : ∀ (a : S.Op) (xs : S.Ar a → X), h (algX a xs) = algY a fun b => h (xs b)) (x : X) :
     treeK algY R (h x) ≤ treeK algX R x :=

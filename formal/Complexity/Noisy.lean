@@ -79,7 +79,13 @@ For the fading hop with a fallback that never produces `x`, all three are `cⁿ`
   independent copies allow at most `1 - (1 - a)²`: a second route adds at most `a (1 - a)`,
   which `two_routes` attains. It changes the constant, not the rate.
 
-Independence of the two routes is built into the definition `prob2`, not derived.
+* `routes_le`, `routes_le_mul`, `routes_le_pow` – the same for any number `k` of
+  independent copies: at most `1 - (1 - a) ^ k ≤ k a`; for contracting hops at depth `n`,
+  at most `1 - (1 - cⁿ) ^ k ≤ k cⁿ`.
+* `routes_fade` – attained by `k` chains of fading hops whose fallback never produces `x`,
+  with the test "no route delivered `x`".
+
+Independence of the routes is built into the definitions `prob2` and `probk`, not derived.
 
 None of this is new mathematics. That Dobrushin's coefficient is submultiplicative along a
 chain is the total-variation case of the strong data-processing inequality; Doeblin's
@@ -844,6 +850,124 @@ theorem two_routes_le_pow {P : ℕ → Matrix α α ℝ} {c : ℝ} (hc0 : 0 ≤ 
   two_routes_le (chain_mem n hP)
     (fun A => (abs_le.1 (advantage_le_pow_of_contracts n hP hc x x' A)).2)
     (pow_le_one₀ hc0 hc1) S
+
+/-! ### Any number of routes -/
+
+/-- `k` independent copies of the chain `K`, all told `x0`: the probability that the tuple
+of outcomes lies in `S`. -/
+def probk (K : Matrix α α ℝ) (k : ℕ) (x0 : α) (S : Finset (Fin k → α)) : ℝ :=
+  ∑ f ∈ S, ∏ i, K x0 (f i)
+
+/-- The event that none of `k` routes delivers `x`. -/
+def noneOf (k : ℕ) (x : α) : Finset (Fin k → α) := Fintype.piFinset fun _ => univ.erase x
+
+theorem probk_noneOf {K : Matrix α α ℝ} (hK : K ∈ rowStochastic ℝ α) (k : ℕ) (x0 x : α) :
+    probk K k x0 (noneOf k x) = (1 - K x0 x) ^ k := by
+  have h1 : ∑ z ∈ univ.erase x, K x0 z = 1 - K x0 x := by
+    rw [Finset.sum_erase_eq_sub (mem_univ x), (mem_rowStochastic_iff_sum.1 hK).2 x0]
+  have h := Finset.prod_univ_sum (fun _ : Fin k => univ.erase x) (fun _ j => K x0 j)
+  rw [probk, noneOf, ← h]
+  simp [h1]
+
+/-- If no test on one copy of `K` tells `x` from `x'` with advantage more than `a`, the two
+rows overlap in at least `1 - a`. -/
+theorem one_sub_sum_min_le {K : Matrix α α ℝ} (hK : K ∈ rowStochastic ℝ α) {a : ℝ}
+    {x x' : α} (ha : ∀ A : Finset α, prob K x A - prob K x' A ≤ a) :
+    1 - ∑ z, min (K x z) (K x' z) ≤ a := by
+  classical
+  have h1 := (mem_rowStochastic_iff_sum.1 hK).2
+  have h := ha (univ.filter fun z => K x' z < K x z)
+  simp only [prob] at h
+  have e : 1 - ∑ z, min (K x z) (K x' z)
+      = ∑ z ∈ univ.filter (fun z => K x' z < K x z), K x z
+        - ∑ z ∈ univ.filter (fun z => K x' z < K x z), K x' z := by
+    rw [← h1 x, ← sum_sub_distrib, ← sum_sub_distrib, Finset.sum_filter]
+    refine sum_congr rfl fun z _ => ?_
+    by_cases hz : K x' z < K x z
+    · simp [hz, min_eq_right hz.le]
+    · simp [hz, min_eq_left (not_lt.1 hz)]
+  rw [e]
+  exact h
+
+/-- **What `k` routes can give.** If no test on one copy of the chain `K` tells `x` from
+`x'` with advantage more than `a ≤ 1`, no test on `k` independent copies does so with
+advantage more than `1 - (1 - a) ^ k`. For `k = 2` this is `two_routes_le`. The bound is
+the standard one for product measures in total variation. -/
+theorem routes_le {K : Matrix α α ℝ} (hK : K ∈ rowStochastic ℝ α) {a : ℝ} {x x' : α}
+    (ha : ∀ A : Finset α, prob K x A - prob K x' A ≤ a) (ha1 : a ≤ 1) (k : ℕ)
+    (S : Finset (Fin k → α)) :
+    probk K k x S - probk K k x' S ≤ 1 - (1 - a) ^ k := by
+  classical
+  have h0 := (mem_rowStochastic_iff_sum.1 hK).1
+  have h1 := (mem_rowStochastic_iff_sum.1 hK).2
+  have ht := one_sub_sum_min_le hK ha
+  have hm0 : ∀ z, 0 ≤ min (K x z) (K x' z) := fun z => le_min (h0 x z) (h0 x' z)
+  have tot : ∑ f : Fin k → α, (∏ i, K x (f i) - ∏ i, min (K x (f i)) (K x' (f i)))
+      = 1 - (∑ z, min (K x z) (K x' z)) ^ k := by
+    have e1 : (∑ z, K x z) ^ k = ∑ f : Fin k → α, ∏ i, K x (f i) := Fintype.sum_pow _ k
+    have e2 : (∑ z, min (K x z) (K x' z)) ^ k
+        = ∑ f : Fin k → α, ∏ i, min (K x (f i)) (K x' (f i)) :=
+      Fintype.sum_pow (fun z => min (K x z) (K x' z)) k
+    rw [sum_sub_distrib, ← e1, ← e2, h1 x, one_pow]
+  have e : probk K k x S - probk K k x' S
+      = ∑ f ∈ S, (∏ i, K x (f i) - ∏ i, K x' (f i)) := by
+    simp only [probk, ← sum_sub_distrib]
+  have s1 : ∑ f ∈ S, (∏ i, K x (f i) - ∏ i, K x' (f i))
+      ≤ ∑ f ∈ S, (∏ i, K x (f i) - ∏ i, min (K x (f i)) (K x' (f i))) := by
+    refine sum_le_sum fun f _ => ?_
+    have : ∏ i, min (K x (f i)) (K x' (f i)) ≤ ∏ i, K x' (f i) :=
+      Finset.prod_le_prod₀ (fun i _ => hm0 _) (fun i _ => min_le_right _ _)
+    linarith
+  have s2 : ∑ f ∈ S, (∏ i, K x (f i) - ∏ i, min (K x (f i)) (K x' (f i)))
+      ≤ ∑ f : Fin k → α, (∏ i, K x (f i) - ∏ i, min (K x (f i)) (K x' (f i))) := by
+    refine Finset.sum_le_univ_sum_of_nonneg fun f => ?_
+    have : ∏ i, min (K x (f i)) (K x' (f i)) ≤ ∏ i, K x (f i) :=
+      Finset.prod_le_prod₀ (fun i _ => hm0 _) (fun i _ => min_le_left _ _)
+    linarith
+  have hp : (1 - a) ^ k ≤ (∑ z, min (K x z) (K x' z)) ^ k :=
+    pow_le_pow_left₀ (by linarith) (by linarith) k
+  rw [e]
+  linarith [s1.trans s2]
+
+/-- In particular `k` routes allow at most `k` times what one allows. -/
+theorem routes_le_mul {K : Matrix α α ℝ} (hK : K ∈ rowStochastic ℝ α) {a : ℝ} {x x' : α}
+    (ha : ∀ A : Finset α, prob K x A - prob K x' A ≤ a) (ha1 : a ≤ 1) (k : ℕ)
+    (S : Finset (Fin k → α)) :
+    probk K k x S - probk K k x' S ≤ k * a := by
+  have h := routes_le hK ha ha1 k S
+  have b := one_add_mul_le_pow (show (-2 : ℝ) ≤ -a by linarith) k
+  have e : (1 + -a) ^ k = (1 - a) ^ k := by rw [← sub_eq_add_neg]
+  rw [e] at b
+  linarith
+
+/-- For contracting hops: `k` independent chains of `n` hops allow advantage at most
+`1 - (1 - c ^ n) ^ k ≤ k * c ^ n`. So holding the advantage at a fixed level as the depth
+`n` grows takes a number of routes that grows at least like `c ^ (-n)`. -/
+theorem routes_le_pow {P : ℕ → Matrix α α ℝ} {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
+    (n : ℕ) (hP : ∀ j < n, P j ∈ rowStochastic ℝ α) (hc : ∀ j < n, Contracts c (P j))
+    (x x' : α) (k : ℕ) (S : Finset (Fin k → α)) :
+    probk (chain P n) k x S - probk (chain P n) k x' S ≤ 1 - (1 - c ^ n) ^ k ∧
+      probk (chain P n) k x S - probk (chain P n) k x' S ≤ k * c ^ n :=
+  ⟨routes_le (chain_mem n hP)
+      (fun A => (abs_le.1 (advantage_le_pow_of_contracts n hP hc x x' A)).2)
+      (pow_le_one₀ hc0 hc1) k S,
+    routes_le_mul (chain_mem n hP)
+      (fun A => (abs_le.1 (advantage_le_pow_of_contracts n hP hc x x' A)).2)
+      (pow_le_one₀ hc0 hc1) k S⟩
+
+/-- **The bound is attained.** Through `k` independent chains of `n` fading hops whose
+fallback never produces `x`, the test "no route delivered `x`" tells `x` from another
+original `x'` with advantage exactly `1 - (1 - c ^ n) ^ k`. -/
+theorem routes_fade {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (n k : ℕ) {ν : α → ℝ}
+    (hν0 : ∀ z, 0 ≤ ν z) (hν : ∑ z, ν z = 1) {x x' : α} (hne : x ≠ x') (hνx : ν x = 0) :
+    probk (chain (fun _ => fade c ν) n) k x' (noneOf k x)
+        - probk (chain (fun _ => fade c ν) n) k x (noneOf k x)
+      = 1 - (1 - c ^ n) ^ k := by
+  have hmem : ∀ j < n, (fun _ : ℕ => fade c ν) j ∈ rowStochastic ℝ α :=
+    fun _ _ => fade_mem hc0 hc1 hν0 hν
+  rw [probk_noneOf (chain_mem n hmem), probk_noneOf (chain_mem n hmem), chain_fade hν,
+    fade_apply, fade_apply]
+  simp [Ne.symm hne, hνx]
 
 end Noisy
 

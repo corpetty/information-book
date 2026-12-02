@@ -22,7 +22,9 @@ same future. This is the counting core of Myhill–Nerode and of ε-machine mini
 **Review note.** What is proved is that the least number of values of a sufficient statistic
 of the past equals the number of distinct futures. Histories carry no sequence structure
 and models no transition map, so this is neither Myhill–Nerode nor ε-machine minimality,
-and the cost is a count, not the entropy `C_μ`. No general law is used.
+and the cost is a count, not the entropy `C_μ`. No general law is used. For an observable of
+a deterministic system `Emergence.machine_K_eq_ncard` adds the transition map and gets the
+same count.
 -/
 
 namespace Complexity

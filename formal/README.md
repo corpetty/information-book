@@ -21,12 +21,14 @@ from the same lemmas, and that the limits of the framework are proved too
 
 For a non-technical account, open [`overview.html`](overview.html): it has a
 plain-language explanation of the whole project, a ladder showing where each law holds, a
-ledger of every claim with its status, and a glossary of 83 terms.
+ledger of every claim with its status, and a glossary of 88 terms.
 
 [Section 7](#7-after-the-review-restricting-the-dials-until-something-is-excluded) is
 later work: the dials restricted to self-delimiting systems, where a representation
 theorem and the additive laws do hold, and then to computable ones, where a universal
 prefix machine exists and Levin's coding theorem is proved for it.
+[Section 8](#8-levels-a-first-formal-treatment-of-emergence-emergencelean) is a first
+layer on emergence: when a coarse description has a law of its own, and what it keeps.
 
 ---
 
@@ -331,6 +333,7 @@ for every test means the outcome says nothing about which it was.
 | `Noisy.forgets_detHop`, `Noisy.forgets_const`, `Noisy.chain_detHop`, `Noisy.detHop_dichotomy` | a hop that is a function forgets with `c < 1` exactly when it is constant; a chain of functions is a function; through it, for a given pair of originals, either no test has any advantage or some test has advantage `1` | **one fixed chain of functions, one pair: all or nothing.** A fractional advantage needs randomness somewhere |
 | `Noisy.fade_eq_mixture`, `Limits.leak_iterate_length` | the fading hop is a random choice among functions: the identity with probability `c`, otherwise a constant drawn from `ν`. And one function relay sends every idea of `B` bits to one of `B − n` bits after `n ≤ B` retellings | **the randomness need not be noise in a person**: the fading hop is also a population of retellers who are each a fixed function, met at random (a share `c` of faithful repeaters, the rest always saying their own thing). And over a repertoire a single function relay can halve what is left at every hop, for up to `B` hops (the count is not formalized; the lengths are) |
 | `Noisy.two_routes`, `Noisy.two_routes_beat_one`, `Noisy.two_routes_no_gain_bool`, `Noisy.two_routes_le` | through two independent chains of `n` fading hops, the test "neither route delivered `x`" has advantage `cⁿ + cⁿ(1 − cⁿ)(1 − 2 ν x)`. For `0 < c < 1`, `n ≥ 1` and `ν x < 1/2` that is more than the `cⁿ` bounding every test on one chain. For two ideas with a fair-coin fallback no test on the pair has advantage above `cⁿ`. For any chain, if no test on one copy has advantage above `a ≤ 1`, no test on two independent copies has advantage above `1 − (1 − a)²` | **a second route can help, need not, and adds at most `a(1 − a)`.** That maximum is attained by the fading hop when the fallback never produces `x`; the gain is zero only when the fallback is a fair coin between the two candidates. It changes the constant, not the rate. Independence of the routes is built into the definition, not derived |
+| `Noisy.routes_le`, `Noisy.routes_le_mul`, `Noisy.routes_le_pow`, `Noisy.routes_fade` | the same for any number `k` of independent copies: if no test on one copy has advantage above `a ≤ 1`, no test on `k` has advantage above `1 − (1 − a)^k ≤ k a`; for contracting hops at depth `n`, at most `1 − (1 − cⁿ)^k ≤ k cⁿ`. Through `k` chains of fading hops whose fallback never produces `x`, the test "no route delivered `x`" has advantage exactly `1 − (1 − cⁿ)^k` | **redundancy against depth: routes must grow like `c⁻ⁿ`.** `k` routes buy at most `k` times what one buys, so a fixed advantage at depth `n` needs at least that advantage divided by `cⁿ` routes. The bound is the standard one for product measures in total variation; independence of the routes is built into the definition |
 
 What this settles and what it does not:
 
@@ -360,21 +363,38 @@ What this settles and what it does not:
   serial reproduction with Bayesian agents predict that a chain converges to the
   receivers' prior (Griffiths and Kalish 2007; Xu and Griffiths 2010), which is what
   chains of contracting hops do; whether one retelling contracts is not what those models
-  state. I have those two only from search summaries, not from the papers.
+  state. A research subagent has since read both papers in full; I have not. What they
+  prove: if every learner has the same prior and passes on a *sample* from its
+  posterior, the chain is a Gibbs sampler whose stationary distribution is the prior
+  (given ergodicity); for learners who pass on the *most probable* hypothesis the
+  stationary distribution is not the prior. No general rate is proved. In the Gaussian
+  case of Xu and Griffiths the chain is autoregressive and dependence on the start
+  decays as `λⁿ` with `λ = 1 / (1 + σ_x² / σ_0²)`, an explicit geometric rate of the
+  kind the fading hop has: more noise in perception, faster forgetting of the seed.
 - **Depth, size and redundancy.** In a tree, one receiver at depth `n`, tested on their
   own version, sits at the end of one chain, so the bound `cⁿ` applies to them whatever
   the size of the audience. A second route can raise that, by `cⁿ(1 − cⁿ)(1 − 2 ν x)` for
   the test above, and never by more than `a(1 − a)` when one route allows `a`
-  (`Noisy.two_routes_le`): a second route changes the constant, not the rate. (For `k`
-  independent routes the bound `1 − (1 − cⁿ)^k ≤ k cⁿ` is standard and not proved here.) What a whole generation of a tree jointly retains is the "broadcasting on
+  (`Noisy.two_routes_le`): a second route changes the constant, not the rate. For `k`
+  independent routes the bound is `1 − (1 − cⁿ)^k ≤ k cⁿ` (`Noisy.routes_le_pow`),
+  attained by fading hops whose fallback never produces the original
+  (`Noisy.routes_fade`); so holding the advantage at a fixed level as depth grows takes
+  a number of routes that grows at least like `c⁻ⁿ`. What a whole generation of a tree jointly retains is the "broadcasting on
   trees" problem. For a symmetric binary channel on a tree with branching `d`, the root
   can be told from generation `n` with advantage bounded away from zero as `n` grows if
   and only if `d λ² > 1`, where `λ` is the second eigenvalue of the hop; at `d λ² ≤ 1`
   nothing is retained in the limit. The bound is Kesten and Stigum's; that it is the
   threshold in the symmetric binary case is attributed to Bleher, Ruiz and Zagrebnov
   (1995) and to Evans, Kenyon, Peres and Schulman (2000). For the fading hop on two ideas
-  with a uniform fallback, `λ = c`. All of this paragraph's literature is from search
-  summaries and memory, the papers were not read, and none of it is formalized here.
+  with a uniform fallback, `λ = c`. Outside the symmetric binary case `d λ² = 1` is not
+  the threshold in general: it is exact for decoders that only count how many of the
+  generation hold each idea, while for asymmetric binary channels and for many ideas
+  the root can be told below it (Mossel 2001; Sly 2011), and it cannot be told when
+  `d λ ≤ 1`. That agrees with simulation 3, where a fallback that can never pass for
+  the original moves the threshold to `d c = 1`. A research subagent read these
+  statements and attributions in Mossel and Peres (2003) and Mossel's survey (2004);
+  the papers of Kesten and Stigum, of Bleher, Ruiz and Zagrebnov and of Evans, Kenyon,
+  Peres and Schulman were not read, by it or by me. None of it is formalized here.
 - **Routes and the chapter.** The chapter does not discuss routes; its picture is one
   chain. It is the library's first model that left no room for a second route to help
   (`Channel.exists_loss_ge` measures loss along the best single route).
@@ -445,6 +465,23 @@ In short:
   chains suggested the erosion stops after two hops, which recurred at its 20-word limit
   and not at a tighter one, and that claims stated last are the ones cut, which was not
   confirmed. None of this says anything about people.
+- Written and not yet run: a pilot of the coder on texts whose answer is known (412
+  calls, with a pass rule fixed in advance); a line-up whose candidate sources differ in one condition (near: another
+  specific or another member of the same category; far: another condition of the same
+  kind), 16 hops, so that the advantage can fall and its rate be compared between near and
+  far pairs; and selection, where three versions are offered at each hop and one is passed
+  on, by a selector asked what would spread or what it would want to be told, or by a
+  balanced random pick. No outcome of the line-up can contradict the chain law: its constant is a
+  worst case, and simulation 7 already found two sources that stay perfectly
+  distinguishable, so for this reteller the bound says nothing. The line-up tests a model
+  in which each condition fades on its own with one constant. On fake data its analysis is
+  unbiased and its nominal 95% intervals hold the truth about 90% of the time.
+- A literature check made after simulation 7 (by a research subagent; I have not read
+  the papers, and only two of them were checked a second time; details in the report)
+  found published chains of language models and of people that track hedges and
+  claims, with loss front-loaded and then a plateau, and a one-hop human study in which
+  listeners keep far more of a claim's direction than of its reliability. It did not find
+  a line-up by depth or selection among whole retellings.
 
 ## 7. After the review: restricting the dials until something is excluded
 
@@ -856,20 +893,194 @@ in this section is new mathematics.
   constants are whatever the constructions give. None of this affects the statements, which
   are up to additive constants.
 
+## 8. Levels: a first formal treatment of emergence ([`Emergence.lean`](Complexity/Emergence.lean))
+
+Until this section the library did not model emergence. It had coarse-graining (a map `π`
+from microstates to macrostates, with `K(micro) = K(macro) + log₂ W` for typical
+microstates) and it had dynamics (deterministic laws, noisy hops), and nothing joined them.
+A literature check, summarized below, found that most formal accounts of emergence start
+at exactly that join: given `π` and a law of motion, **do the macrostates have a law of
+their own?** This section states that question in the library's terms and proves a first
+layer of answers. It does not define "emergent": the literature has several definitions
+that disagree, and choosing among them is not something a proof settles.
+
+A *level* is a map `π : X → Y`.
+
+### Deterministic systems
+
+| Theorem | Statement | What it says |
+|---|---|---|
+| `Closed`, `closed_iff_exists_semiconj` | `π x = π x' → π (f x) = π (f x')`, and that holds iff there is `g` with `π ∘ f = g ∘ π` | a level is **closed** when the macrostate now fixes the macrostate next; then it has a law `g` of its own. Standard (semiconjugacy; Mathlib's `Function.FactorsThrough`) |
+| `Closed.comp`, `closed_comp_iff`, `Closed.prodMk` | a closed level of the law of a closed level is closed (exactly: closed on the macrostates that occur); two closed levels together are closed | levels stack and combine |
+| `closed_of_injective`, `closed_const` | the finest and the coarsest level are closed under every law | **closure is not emergence.** Israeli and Goldenfeld make the same caveat for cellular automata: a closed coarse-graining can be trivial |
+| `future_closed`, `future_coarsest` | the map from `x` to the sequence `π (fᵗ x)` is a closed level, and any closed level from which `π` can be read determines it | the futures are the **coarsest closed level that contains the observable** |
+| `closed_iff_future`, `closed_iff_ncard` | closed iff equal macrostates have equal futures; with finitely many futures, iff `#futures = #values` | a level is closed exactly when it is its own memory. The finiteness hypothesis is needed: without it both counts are `0` |
+| `Machine`, `machine_K_eq_ncard`, `machine_K_eq_encard`, `machine_K_eq_model_K` | the least number of states of a machine (states, a law, a readout) that reports `π` is the number of futures, infinite if there are infinitely many; the same count as `Causal.K_eq_ncard` for the whole future | the coarsest-partition and state-count halves of Moore's and Nerode's minimisation, for machines without input. Uniqueness of the smallest machine is not proved. It is written as a `K`, but the thing described is a single point and no law of the library applies: it is a count. The causal-states instance of section 4 had no transition map; this supplies one. It costs no extra states only because that instance's statistic is sufficient for the whole future, which already carries the law |
+| `swap2_xor_semiconj`, `swap2_fst_not_closed`, `swap2_fst_futures`, `flip2_fst_semiconj` | for two bits that swap: "do they differ" is closed with law "stay"; "the first bit" is not closed, takes 2 values and has 4 futures. For `flip2` the first bit is closed with law "flip" | witnesses: a conserved level, an unclosed observable whose smallest machine has two more states than it has values (one hidden bit), and a closed level whose law moves |
+| `K_level_iterate_le`, `K_level_iterate_le_micro`, `swap2_level_bound_fails`, `iterate_push_eq` | describing the macrostate `t` steps ahead by a microstate and a time costs at most `K(x) + log t`; at a closed level, at most `K(π x) + log t`, where `K(π x)` is the cheapest microstate of the present macrostate; for the unclosed first bit of `swap2` the second bound is `1` and the true price at least `10` | **closure lowers the upper bound on the price of prediction from the microstate to the macrostate, and the lowering needs closure.** Upper bounds only: no lower bound is proved, so no "saving" is. The level's own law adds no descriptions (`iterate_push_eq`: the two description systems are equal) |
+
+### Noisy systems
+
+Hops are row-stochastic matrices, as in `Noisy.lean`.
+
+| Theorem | Statement | What it says |
+|---|---|---|
+| `Lumpable`, `IsLump`, `Lumpable.isLump`, `lump_mem` | if the chance of landing in each block is the same from every member of a block, there is a hop `Q` on macrostates with `P · V = V · Q` (`V` the matrix of `π`) | the row-sum criterion of Kemeny and Snell's Theorem 6.3.2, **taken as the definition** of lumpable; `Q` is the law of the level. Their theorem is an equivalence with a property of the whole process (the macrostates form a Markov chain from every start); that side is not proved |
+| `isLump_chain`, `IsLump.pow` | the law of a chain is the chain of the laws | levels survive composition (distributions at each depth) |
+| `isLump_detHop_iff`, `lumpable_detHop_iff` | for hops that are functions, lumpable is `Closed` | the deterministic case is a special case |
+| `IsLump.prob_pre`, `IsLump.advantage_eq`, `IsLump.advantage_le`, `IsLump.contracts`, `lump_not_contracts` | every test at the level is a test of the microstate; if no test tells two inputs of `P` apart with advantage above `c`, none at the level tells their macrostates apart with more; when every macrostate occurs, `Q` has one-hop constant `c` too, and not otherwise | **in the worst case a level never tells apart more than the microstates do.** Textbook (Levin, Peres and Wilmer, Lemma 7.10). The macrostates that never occur matter: a one-point system contracts with `0` and its law on two values does not contract below `1` |
+| `level_survives` | if the law of the level is a function `g`, inputs whose macrostates `g` keeps apart for `n` steps are told apart with advantage 1 after `n` hops | a level can outlast everything finer, whatever the noise inside the blocks |
+| `const_of_contracts`, `const_of_pow_contracts` | if `P` (or `Pᵐ`) has one-hop constant `c < 1`, a deterministic law of a level sends the macrostates of any two inputs to one (after `m` steps) | the contrapositive of `level_survives`, and a special case of what `c < 1` says outright: nothing is told apart with certainty |
+| `detail_dies`, `through_contracts`, `through_contracts_lower`, `advantage_through_le` | for a hop that reads its input only at the level (`V · R`): equal macrostates cannot be told apart after one hop; if `n` steps of the level's law have constant `c`, so do `n + 1` hops of the chain; and, when every macrostate occurs, if `n` hops of the chain have constant `c`, so do `n` steps of the law | such a chain forgets **no slower than its level one hop late and no faster than its level**. Both ends occur: with the finest level the chain is its level; `echo` is one hop late |
+| `coin`, `coin_keeps_level`, `coin_loses_detail`, `coin_le_half`, `coin_not_contracts` | keep the first of two bits, replace the second by a fair coin: the first bit has advantage 1 at every depth, the second advantage 0 after one hop, no input survives unchanged more than half the time, and `Contracts c coin` forces `c ≥ 1` | a witness for `level_survives` and `detail_dies`, and for a hop that loses one of its two bits at once while the bound `cⁿ` of `advantage_le_of_contracts` is empty. Its level is conserved |
+| `echo`, `echo_not_contracts`, `echo_level_contracts`, `echo_advantage_le` | read only the first bit `b`; pass on (a copy of `b` wrong one time in ten, an exact copy of `b`). The hop's own constant is `1`, its level's is `4/5`, and after `n + 1` hops no test has advantage above `(4/5)ⁿ` | a witness that the bound through the level says something where the hop's own constant says nothing |
+
+### What the section does and does not say about emergence
+
+- **Closure is the common core, and it is not enough.** Almost every formal account found
+  requires the macro-level to be dynamically consistent (closed, lumpable, commuting), and
+  almost every one adds something: a gain in predictive efficiency (Shalizi), in effective
+  information (Hoel), in synergy (Rosas et al.). None of those gains is formalized here.
+- **No saving is proved.** I first wrote that a closed level predicts its own future
+  "about `log₂ W` bits" cheaper, by putting `K_level_iterate_le` next to
+  `Symmetry.micro_eq_macro_add_log`. The review of this section showed that this does not
+  follow: the first is a difference of two upper bounds, and the second is a theorem about
+  the universal prefix machine, for which the iterate bound itself is false
+  (`Limits.not_iterate_bound_kolmogorov`). What is proved is that the upper bound drops
+  and that the drop needs closure.
+- **"The macro level does better than the micro level" cannot be about telling two given
+  sources apart**, in the worst case and for lumpable levels: that is `IsLump.advantage_le`.
+  It points the same way as the published criticism of causal emergence, but it is not
+  that criticism. Aaronson (2017) attributes the rise of effective information under
+  coarse-graining to using a different, uniform, input distribution at each scale, and
+  notes that with the macro distribution obtained by marginalising, data processing
+  forbids it; Eberhardt and Lee (2022; abstract only checked) trace it to averaging steps
+  and a maximum-entropy distribution extraneous to the system. Effective information is an
+  average over inputs, and an average can rise where the worst case cannot: with three
+  states, two of which are sent to a fair draw between themselves while the third stays
+  put, the worst-case advantage is 1 at both levels and the average over pairs of inputs
+  rises from 2/3 to 1 on merging the two (the reviewer's example, by hand, not in Lean).
+  The mutual-information statement is not proved here and effective information is not
+  defined.
+- **What a level can do is last.** `level_survives` and `coin` show a coarse variable kept
+  for ever while everything finer is lost in one hop. Under one fixed `c < 1` at every hop
+  nothing survives with certainty, and by `advantage_le_of_contracts` nothing survives at
+  all in the limit. That needs the same `c` throughout: hops that each contract, with
+  constants whose product stays positive, keep a positive advantage for ever. The research
+  note for this round points out that "serial reproduction converges to the prior"
+  (Griffiths and Kalish) is the uniformly contracting case. No source was found that puts
+  the two side by side.
+- **A reading of simulation 7, not a test.** There the source stayed identifiable in all
+  1,440 retellings while conditions were lost. In this section's terms that is the pattern
+  of `coin`: a level (which claim it is) whose law is close to a function, with the loss
+  inside the blocks. Nothing measured that, and simulation 8 was designed before this
+  section existed.
+- The old remark at `Generative.treeK_map_le`, that emergence "is the case of strict
+  inequality", was too weak and has been reworded: strict inequality holds for almost any
+  coarse-graining, including the constant one.
+
+**Review.** An independent review of this section before it was written up found no false
+theorem and eleven places where the prose said more than the statements: the `log₂ W`
+saving above; "forgets exactly as fast as its level, one hop late", where only an upper
+bound was proved and the finest level is a counterexample to "exactly"; three slogans that
+dropped the hypothesis that every macrostate occurs, which the file's own `lump` violates;
+a theorem presented as a converse that is a contrapositive; the causal-emergence
+attribution; a count presented as a complexity; and thin witnesses (both levels were
+conserved quantities, and no witness had a constant below 1). Each is corrected above, and
+the sharper statements the review proposed are now theorems (`through_contracts`,
+`through_contracts_lower`, `IsLump.advantage_le`, `machine_K_eq_encard`,
+`swap2_level_bound_fails`, `lump_not_contracts`, `echo`). The corrections were not
+reviewed a second time.
+
+### Prior work, checked before the proofs
+
+Two research subagents read the sources; I did not. The reviewer of this section
+re-read three: Aaronson's post and Levin, Peres and Wilmer's lemmas are as described;
+Eberhardt and Lee could be checked from the abstract only. Flags are the subagents':
+*read* means they opened the full text.
+
+- **Computational mechanics.** Crutchfield 1994 (informal). Shalizi's thesis (2001), Def.
+  49: a derived process is emergent if it has greater predictive efficiency `E / C_μ` than
+  the process it derives from (*read*; no theorem says when that happens). Shalizi and
+  Moore 2003: the coarsest refinement of the observational states with Markovian dynamics
+  is the causal-state partition (*read*, proof sketches).
+- **Closure.** Kemeny and Snell, Theorem 6.3.2 (quoted second-hand from Atay et al.);
+  Levin, Peres and Wilmer, Lemmas 2.5, 7.10 and 12.9 (*read*): lumping, projection does not
+  increase total variation, the lumped spectrum is a subset. Israeli and Goldenfeld 2006
+  (*read*): 240 of the 256 elementary cellular automata have a closed coarse-graining, by
+  exhaustive search. Rosas et al. 2024, "Software in the natural world" (*read*): causal,
+  informational and computational closure, and their relation to lumpability of the
+  ε-machine. Barnett and Seth 2023 (*read*): dynamical independence. Pfante et al. 2014
+  **could not be opened**; its implications are known here only through a co-author's
+  summary. Geiger and Temmel 2014 (*read*) cite Gurvits and Ledoux: lumpable chains are
+  nowhere dense, so exact closure is the exception.
+- **Causal emergence.** Hoel, Albantakis and Tononi 2013; Hoel 2017; Hoel 2025 (*read*;
+  definitions and examples, no theorems). Criticism: Aaronson 2017 (*read*, and re-read
+  by the reviewer) and Eberhardt and Lee 2022 (*read* by the research subagent; the
+  reviewer could open only the abstract); Dewhurst 2021 (abstract only).
+- **Information decomposition.** Rosas, Mediano et al. 2020 (*read*): emergence as
+  synergy between parts, with sufficient criteria Ψ, Δ, Γ. It is about parts and wholes,
+  not coarse-grainings of a state space.
+- **Algorithmic.** Bédard and Bergeron 2022 (*read*): emergence as several drops in
+  Kolmogorov's structure function, each a macrostate for which the data are typical. This
+  is the account closest to `micro_eq_macro_add_log` and the natural next thing to
+  formalize. Bedau 1997 (*read*, informal). Abrahão and Zenil 2022 (*read*).
+- **Mechanised.** No strong lumpability, Dobrushin coefficient, ε-machine or causal
+  emergence was found in Lean, Coq or Agda. Isabelle's `Markov_Models` (Hölzl and Nipkow)
+  has lumping as a bisimulation lemma on trace measures. Mathlib has semiconjugacy, the
+  lattice of setoids, Myhill–Nerode for languages and the data-processing inequality for
+  Kullback–Leibler divergence; none is re-proved here.
+- **Not found:** any paper connecting closure or lumpability to transmission chains.
+
+Sources: [Shalizi thesis](https://www.bactra.org/thesis/single-spaced-thesis.pdf) ·
+[Shalizi & Moore 2003](https://arxiv.org/abs/cond-mat/0303625) ·
+[Levin, Peres & Wilmer](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf) ·
+[Atay et al.](https://arxiv.org/abs/1606.05665) ·
+[Geiger & Temmel 2014](https://arxiv.org/abs/1212.4375) ·
+[Israeli & Goldenfeld 2006](https://arxiv.org/abs/nlin/0508033) ·
+[Rosas et al. 2024](https://arxiv.org/abs/2402.09090) ·
+[Barnett & Seth 2023](https://arxiv.org/abs/2106.06511) ·
+[Hoel 2017](https://www.mdpi.com/1099-4300/19/5/188) ·
+[Hoel 2025](https://arxiv.org/abs/2503.13395) ·
+[Aaronson 2017](https://scottaaronson.blog/?p=3294) ·
+[Eberhardt & Lee 2022](https://www.mdpi.com/2409-9287/7/2/30) ·
+[Rosas, Mediano et al. 2020](https://arxiv.org/abs/2004.08220) ·
+[Bédard & Bergeron 2022](https://arxiv.org/abs/2205.12997) ·
+[Abrahão & Zenil 2022](https://arxiv.org/abs/2105.14707) ·
+[Yuan et al. 2024 (survey)](https://arxiv.org/abs/2312.16815) ·
+[Griffiths & Kalish 2007](https://cocosci.princeton.edu/tom/papers/iteratedcogsci.pdf) ·
+[Isabelle `Markov_Models`](https://www.isa-afp.org/entries/Markov_Models.html)
+
+### Not done
+
+- A measure of the gain: predictive efficiency, effective information (with the
+  data-processing bound that limits it), or the structure-function account. Before that, a
+  lower bound that would make the price drop of `K_level_iterate_le` a saving.
+- That the macrostates of a lumpable chain form a Markov chain (the process-level half of
+  Kemeny and Snell's theorem), and uniqueness of the smallest machine.
+- Weak lumpability and approximate closure. Exact closure is rare; a usable theory needs
+  "closed up to ε".
+- The coarsest lumpable refinement of a noisy observable (the stochastic `future`).
+- Which functions of the start stay distinguishable for ever in a general finite chain.
+  The expected answer is the recurrent classes and their cyclic phases; it was assembled
+  by the research subagent from textbook pieces and is not proved here.
+- Systems of many parts, and with them anything about wholes and parts.
+
 ## Status
 
 **Proved.** Every theorem in the library, including those in `Limits.lean` that refute
-earlier claims and those of section 7. `Audit.lean` checks every declaration (1673, of
-which 1255 are theorems including generated ones; 36 module files and the root file,
-13,870 lines).
+earlier claims and those of section 7. `Audit.lean` checks every declaration (1835, of
+which 1379 are theorems including generated ones; 37 module files and the root file,
+15,012 lines).
 
 **Not established.** That any real domain satisfies a theorem's hypotheses. Novelty of
 the pieces not found by the prior-art search. Any empirical claim.
 
 **Scope.** Description-type complexity only. Measures of organization (effective
-complexity, depth) appear as definitions without theorems; statistical complexity has one
-(`Causal.K_eq_ncard`).
-Criticality, emergence and uniform complexity classes are outside it.
+complexity, depth) appear as definitions without theorems; statistical complexity has two
+counts (`Causal.K_eq_ncard`, `Emergence.machine_K_eq_encard`) and no entropy.
+Emergence has a first layer only (section 8: closed levels, with no measure of what a
+level gains). Criticality and uniform complexity classes are outside it.
 
 ## Build and audit
 
@@ -915,10 +1126,11 @@ Complexity/
   Plain.lean         failures one stage early: ambiguous counting, infinite plain probability, no plain chain rule
   Lossy.lean         landing within a tolerance: load, budget against tolerance (covering numbers), what depth forces
   Noisy.lean         hops as stochastic matrices: one-hop bounds on advantage multiply along a chain of noisy hops (forgetting hops as the special case); one chain of functions is all-or-nothing; what a second route can add
+  Emergence.lean     levels: closed coarse-grainings and their laws, futures and hidden memory, lumpable hops, what a level keeps
   Instances/
     Kolmogorov.lean  Shannon.lean  Circuit.lean  Monoid.lean  CoarseGraining.lean
     Causal.lean      Regulator.lean  Learning.lean  Channel.lean
     PrefixMachine.lean   universal prefix machine: optimality, invariance, subadditivity
 Audit.lean           axiom audit of every declaration
-sim/                 seven simulations of the retelling model, with a report (sim/README.md)
+sim/                 seven simulations of the retelling model and an eighth not yet run, with a report (sim/README.md)
 ```

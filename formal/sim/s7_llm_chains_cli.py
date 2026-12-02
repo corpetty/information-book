@@ -185,7 +185,11 @@ def load_jsonl(path):
         for line in open(path):
             line = line.strip()
             if line:
-                r = json.loads(line)
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:          # a last line cut off by an interruption
+                    print(f"  ({os.path.basename(path)}: an incomplete line was skipped)")
+                    continue
                 rows[r["key"]] = r
     return rows
 
