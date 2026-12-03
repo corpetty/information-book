@@ -476,7 +476,8 @@ In short:
   where simulation 7 had led one to expect near pairs to go faster. Near pairs are lower
   from the first retelling and stay lower in proportion. A slowing after hop 8 is
   suggested and not shown. One chain of 224 was stopped at hop 5 by the provider's usage
-  filter. Written and not yet run: selection, where three versions are offered at each hop and one is passed
+  filter. A second instrument on the same retellings, a reader who must name the source
+  among four, gives the same factors and the same answer on near against far. Written and not yet run: selection, where three versions are offered at each hop and one is passed
   on, by a selector asked what would spread or what it would want to be told, or by a
   balanced random pick. No outcome of the line-up can contradict the chain law: its constant is a
   worst case, and simulation 7 already found two sources that stay perfectly
@@ -1139,5 +1140,5 @@ Complexity/
     Causal.lean      Regulator.lean  Learning.lean  Channel.lean
     PrefixMachine.lean   universal prefix machine: optimality, invariance, subadditivity
 Audit.lean           axiom audit of every declaration
-sim/                 seven simulations of the retelling model and an eighth of which the coder's pilot and the line-up are run, with a report (sim/README.md)
+sim/                 seven simulations of the retelling model and an eighth of which the coder's pilot, the line-up and its reader are run, with a report (sim/README.md)
 ```

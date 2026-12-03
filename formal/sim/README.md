@@ -27,7 +27,7 @@ better than chance the best test on the outcome tells which one was sent (1 is c
 | 5 | What does the budget-against-tolerance curve look like for real text? | With a lexical distance the budget rises steadily across the usable range of tolerance, about one bit per 0.05. The book's claims need fewer balls than unstructured points, provably so at tolerance 0.2 and below |
 | 6 | What does a language model do as reteller? (pilot, 160 retellings) | It cuts the text at the first retelling and is noisy, not a fixed function. Conditions survived about as well as the claim. Its "erosion that stops after two hops" recurred at 20 words in the larger run and did not hold at a tighter limit or under other instructions |
 | 7 | The same with 1,440 retellings, three word limits and two other instructions | With words to spare almost no condition disappears in six hops (none at 40 words, 3 of 144 at 20), though some lose their specifics. Under a tight limit or a "punchy" instruction, a condition is lost at 2.6 to 2.8% per hop after the first and was still being lost at hops 4 to 6. In those two arms messages arriving intact fall to about one in ten, while by the coding the source stays identifiable in every one of the 1,440. The claim outlasts its conditions by 11 to 15 points there, and is never stripped of them. In one coder's sample, 16 of 150 retellings say something materially different from the source, 13 of them with every item still coded present; 11 of the 16 come from two originals |
-| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | It decays. Over 16 hops a receiver choosing between the original and a sibling that differs in one condition goes from an advantage of 0.94 to 0.58 under `careful10` and from 0.97 to 0.77 under `punchy20` when the sibling's condition is a different one, and from 0.73 to 0.45 and 0.91 to 0.73 when it is a near one. Near and far pairs fall by the same factor per hop (about 0.97 and 0.985 in the two arms); near pairs are lower from the first retelling and stay lower by the same proportion, which was not what simulation 7 led one to expect. A slowing after hop 8 is suggested and not shown. The condition blurs or goes; it almost never turns into the sibling's. One chain of 224 was stopped at hop 5 by the provider's usage filter. The coder that made these codes passed its pilot at the second attempt, on its last answer where it gave two; the line-up's figures barely move on first answers. Selection is not yet run |
+| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | It decays. Over 16 hops a receiver choosing between the original and a sibling that differs in one condition goes from an advantage of 0.94 to 0.58 under `careful10` and from 0.97 to 0.77 under `punchy20` when the sibling's condition is a different one, and from 0.73 to 0.45 and 0.91 to 0.73 when it is a near one. Near and far pairs fall by the same factor per hop (about 0.97 and 0.985 in the two arms); near pairs are lower from the first retelling and stay lower by the same proportion, which was not what simulation 7 led one to expect. A slowing after hop 8 is suggested and not shown. The condition blurs or goes; it almost never turns into the sibling's. One chain of 224 was stopped at hop 5 by the provider's usage filter. The coder that made these codes passed its pilot at the second attempt, on its last answer where it gave two; the line-up's figures barely move on first answers. A second instrument, a reader forced to name the source among four, gives the same picture on the same retellings: the same factors, the same for near and far. Selection is not yet run |
 
 ## 1. How loose is the product law? (`s1_tightness.py`)
 
@@ -545,8 +545,8 @@ python3 s7_more.py                        # the second pass: intervals, coding c
 Simulation 7 left two gaps. The source of a retelling stayed identifiable in all 1,440
 retellings, because its two candidate sources shared no condition, so one surviving
 condition was enough. And nothing chose between versions: every retelling was passed on.
-This script has a part for each, and a pilot to run first. The pilot and the line-up have
-been run with a model; selection has not. What follows is the design, what simulation 7
+This script has a part for each, and a pilot to run first. The pilot, the line-up and the
+reader of the line-up's retellings have been run with a model; selection has not. What follows is the design, what simulation 7
 leads one to expect, checks on fake data, and after each part that has been run, what
 came out. An independent reviewer went through the script twice before any call was
 spent; what that changed is in the design below.
@@ -975,8 +975,8 @@ and the coder are models.
 
 ### A second measure on the line-up's chains: a forced-choice reader (`s8_reader.py`)
 
-Written in a second session, and like the rest not yet run with a model. The line-up
-measures the advantage through the coder: which versions of each condition a retelling
+Written in a second session, and run after the line-up (the result is at the end of this
+part). The line-up measures the advantage through the coder: which versions of each condition a retelling
 still fits. `s8_reader.py` asks the other question of the same retellings. A blind reader
 sees one retelling and four candidate sources, the original with its three near siblings
 or with its three far ones, and must name the one it descends from. It makes no
@@ -1022,6 +1022,68 @@ On fake data from the line-up's dry run the script reads 2,048 retelling-and-lin
 pairs, resumes without repeating any, and gives the same rows whether run in one go or
 after `--limit 24`. That checks the plumbing and nothing else.
 
+**Run, 3 December 2026** (reader sonnet, stamp `639baff8c4`): 2,040 readings, eight fewer
+than planned because of the chain that stopped; 2,069 model calls, $11.31 as reported by
+the CLI, about 33 minutes. A first 24 were read and looked at before the rest. 27 readings
+needed a second reply. 10 ended without a choice, all in the far line-up; in the ones I
+read, the reader says that two or three candidates fit equally and will not pick. They
+count as a quarter correct. Figure: `out/s8_reader.png`.
+
+The reader's edge over chance among four candidates (0 is chance, 1 always right), with
+intervals over the eight topics:
+
+| Arm | Line-up | Hop 1 | Hop 4 | Hop 8 | Hop 16 | Fitted `c` per hop |
+|---|---|---|---|---|---|---|
+| careful10 | far | 0.96 (0.90 to 1.00) | 0.82 (0.75 to 0.90) | 0.68 (0.54 to 0.81) | 0.74 (0.62 to 0.87) | 0.976 (0.958 to 0.990) |
+| careful10 | near | 0.73 (0.52 to 0.88) | 0.63 (0.44 to 0.79) | 0.56 (0.40 to 0.73) | 0.50 (0.38 to 0.60) | 0.975 (0.954 to 0.988) |
+| punchy20 | far | 1.00 | 0.94 (0.85 to 1.00) | 0.87 (0.75 to 0.98) | 0.83 (0.67 to 0.96) | 0.984 (0.968 to 0.996) |
+| punchy20 | near | 0.94 (0.83 to 1.00) | 0.92 (0.81 to 0.98) | 0.87 (0.77 to 0.98) | 0.81 (0.68 to 0.93) | 0.989 (0.976 to 0.998) |
+
+- **The reader and the coder give the same picture.** The edge falls with depth at the
+  factors the coder gave (coder 0.971 and 0.968 under `careful10`, 0.985 and 0.987 under
+  `punchy20`), by the same factor for near and far line-ups, with near lower from the
+  first retelling under `careful10` and hardly lower at all under `punchy20`. So the
+  finding that near and far pairs fade alike does not come from how the coder's lists are
+  turned into a receiver. The closest like-for-like figure is the reader's average
+  advantage over the pairs that include the original, against the coder's advantage:
+
+  | | Hop 1, reader | coder | Hop 16, reader | coder |
+  |---|---|---|---|---|
+  | careful10, far | 0.94 | 0.94 | 0.75 | 0.58 |
+  | careful10, near | 0.71 | 0.73 | 0.47 | 0.45 |
+  | punchy20, far | 1.00 | 0.97 | 0.83 | 0.77 |
+  | punchy20, near | 0.94 | 0.91 | 0.81 | 0.73 |
+
+- **Where they part.** The reader is somewhat higher at late hops, most for far pairs
+  under `careful10`, where its edge turns up after hop 8 (0.68, 0.72, 0.74) and the
+  coder's advantage keeps falling (0.70, 0.64, 0.58). The coder's receiver flips a coin
+  whenever two versions still fit, so its figure is a lower bound, and a reader who has
+  anything else to go on will sit above it. There is no interval for the difference
+  between the two instruments, and the reader's own intervals at those hops are about
+  ±0.12. I would not build on the upturn.
+- **The reader falls back on the original.** Under `careful10`, a retelling that
+  descends from a near sibling is read as the original in 25% of cases at hop 1 and 44% at
+  hop 16, and as another sibling in 2% at most; the original's own retellings are read
+  right 88 to 100% of the time. When the condition that marks a sibling is gone, the
+  reader's answer is "the original". Because each candidate is the source equally often,
+  that fallback earns no edge, but it means the share right for the original alone says
+  nothing.
+- **No lean on a label.** The first label shown was chosen 17 to 33% of the time across
+  the 32 cells, around the 25% it should be.
+- **Numeric near siblings are harder than categorical ones** for the reader in both arms:
+  0.57 against 0.69 correct over all hops under `careful10`, 0.83 against 0.94 under
+  `punchy20`. That is a difference in level. The reader gives no rate for the two kinds.
+- **Repeat chains.** At hop 16 the two chains from one source get the same choice in 78
+  to 90% of cases.
+- **Unbalanced cells.** Under `punchy20` from hop 6 a cell has 63 readings, not 64, and
+  the original is the source of one fewer than each sibling; the edge there is close to
+  the average advantage and not equal to it.
+
+Two cautions. The reader and the coder are built differently but are the same model
+(sonnet), reading retellings made by one other model; their agreement is agreement
+between two procedures, not between two independent judges. And nothing here was read
+twice, so the reader's own noise is inside every figure.
+
 ### Size and commands
 
 | Part | Retellings | Codings | Choices | Model calls |
@@ -1035,7 +1097,7 @@ after `--limit 24`. That checks the plumbing and nothing else.
 | all, with the reader | | | | 11,125 |
 
 As run, the line-up made 3,573 retellings and 1,788 codings: one chain was stopped at hop 5
-(see the run above), which also takes 8 readings from the reader, leaving 2,040.
+(see the run above), which also took 8 readings from the reader, leaving 2,040.
 Simulation 7 was 2,880 calls. Run the pilot first and read it before the rest; the
 line-up refuses to start otherwise. The parts run separately, and the script asks before
 starting. `--hops 8 --judge-hops all` gives the
