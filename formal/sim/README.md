@@ -1,12 +1,11 @@
 # Simulations of the retelling model
 
-Seven simulations around [`Complexity/Lossy.lean`](../Complexity/Lossy.lean) and
+Eight simulations around [`Complexity/Lossy.lean`](../Complexity/Lossy.lean) and
 [`Complexity/Noisy.lean`](../Complexity/Noisy.lean). The theorems there are bounds. These
 runs show where the bounds are tight, where they are silent, what happens in settings that
 are not formalized (trees, many routes), and whether the experiments proposed for the book
-could tell the models apart. The last two use a language model as the reteller. None of
-them is evidence about how people retell things. An eighth is written and not yet run
-(section 8).
+could tell the models apart. The last three use a language model as the reteller. None of
+them is evidence about how people retell things.
 
 Run any of them with `python3 s1_tightness.py` and so on (numpy, scipy, matplotlib). Numbers
 land in `out/*.json`, figures in `out/*.png`. Random seeds are fixed. Simulation 5 reads the
@@ -27,7 +26,7 @@ better than chance the best test on the outcome tells which one was sent (1 is c
 | 5 | What does the budget-against-tolerance curve look like for real text? | With a lexical distance the budget rises steadily across the usable range of tolerance, about one bit per 0.05. The book's claims need fewer balls than unstructured points, provably so at tolerance 0.2 and below |
 | 6 | What does a language model do as reteller? (pilot, 160 retellings) | It cuts the text at the first retelling and is noisy, not a fixed function. Conditions survived about as well as the claim. Its "erosion that stops after two hops" recurred at 20 words in the larger run and did not hold at a tighter limit or under other instructions |
 | 7 | The same with 1,440 retellings, three word limits and two other instructions | With words to spare almost no condition disappears in six hops (none at 40 words, 3 of 144 at 20), though some lose their specifics. Under a tight limit or a "punchy" instruction, a condition is lost at 2.6 to 2.8% per hop after the first and was still being lost at hops 4 to 6. In those two arms messages arriving intact fall to about one in ten, while by the coding the source stays identifiable in every one of the 1,440. The claim outlasts its conditions by 11 to 15 points there, and is never stripped of them. In one coder's sample, 16 of 150 retellings say something materially different from the source, 13 of them with every item still coded present; 11 of the 16 come from two originals |
-| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | It decays. Over 16 hops a receiver choosing between the original and a sibling that differs in one condition goes from an advantage of 0.94 to 0.58 under `careful10` and from 0.97 to 0.77 under `punchy20` when the sibling's condition is a different one, and from 0.73 to 0.45 and 0.91 to 0.73 when it is a near one. Near and far pairs fall by the same factor per hop (about 0.97 and 0.985 in the two arms); near pairs are lower from the first retelling and stay lower by the same proportion, which was not what simulation 7 led one to expect. A slowing after hop 8 is suggested and not shown. The condition blurs or goes; it almost never turns into the sibling's. One chain of 224 was stopped at hop 5 by the provider's usage filter. The coder that made these codes passed its pilot at the second attempt, on its last answer where it gave two; the line-up's figures barely move on first answers. A second instrument, a reader forced to name the source among four, gives the same picture on the same retellings: the same factors, the same for near and far. Selection is not yet run |
+| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | It decays. Over 16 hops a receiver choosing between the original and a sibling that differs in one condition goes from an advantage of 0.94 to 0.58 under `careful10` and from 0.97 to 0.77 under `punchy20` when the sibling's condition is a different one, and from 0.73 to 0.45 and 0.91 to 0.73 when it is a near one. Near and far pairs fall by the same factor per hop (about 0.97 and 0.985 in the two arms); near pairs are lower from the first retelling and stay lower by the same proportion, which was not what simulation 7 led one to expect. A slowing after hop 8 is suggested and not shown. The condition blurs or goes; it almost never turns into the sibling's. One chain of 224 was stopped at hop 5 by the provider's usage filter. The coder that made these codes passed its pilot at the second attempt, on its last answer where it gave two; the line-up's figures barely move on first answers. A second instrument, a reader forced to name the source among four, gives the same picture on the same retellings: the same factors, the same for near and far. In the selection part, a selector asked what would spread avoided the longest careful version, showed no preference for versions with fewer conditions, and its chains kept as many conditions as chains where the version was drawn by lot (0.92 present at hop 6 in both). Asked what it would want to be told, it took the longest careful version over half the time and its chains kept 0.99. So in this instrument choosing for spread cost nothing against no choosing, and choosing to be informed protected |
 
 ## 1. How loose is the product law? (`s1_tightness.py`)
 
@@ -540,13 +539,13 @@ python3 s7_llm_chains_cli.py --analyze    # redo the first analysis of what is o
 python3 s7_more.py                        # the second pass: intervals, coding checks, second coder
 ```
 
-## 8. A coder pilot (passed at the second attempt), a line-up that can fail (run), and selection (not yet run) (`s8_materials.py`, `s8_lineup_selection_cli.py`)
+## 8. A coder pilot (passed at the second attempt), a line-up that can fail, and selection: all run (`s8_materials.py`, `s8_lineup_selection_cli.py`)
 
 Simulation 7 left two gaps. The source of a retelling stayed identifiable in all 1,440
 retellings, because its two candidate sources shared no condition, so one surviving
 condition was enough. And nothing chose between versions: every retelling was passed on.
-This script has a part for each, and a pilot to run first. The pilot, the line-up and the
-reader of the line-up's retellings have been run with a model; selection has not. What follows is the design, what simulation 7
+This script has a part for each, and a pilot to run first. Every part has now been run with a model: the pilot, the line-up, the reader of the
+line-up's retellings, and selection. What follows is the design, what simulation 7
 leads one to expect, checks on fake data, and after each part that has been run, what
 came out. An independent reviewer went through the script twice before any call was
 spent; what that changed is in the design below.
@@ -972,6 +971,75 @@ conditions present and 39 in full) and not a small one. On fake data this part h
 known truth to recover; the dry run only shows that the pipeline runs and that a selector
 built to prefer the shortest version comes out as one. As in simulation 7, the reteller
 and the coder are models.
+
+**Run, 3 December 2026** (reteller haiku, selector haiku, coder sonnet with the scheme
+of simulation 7, stamp `e445d973bb`): 1,440 retellings, 1,440 codings, 384 choices by a
+model and 96 by lot; 3,270 model calls, $9.79 as reported by the CLI, about 55 minutes.
+No call failed and nothing is missing. Figure: `out/s8_selection.png`; every number:
+`out/s8_selection_summary.txt`. The coder here is simulation 7's, not the one the pilot
+tested; how far it can be trusted is in section 7.
+
+Which reteller's version was picked (one in three is no preference):
+
+| Selector | careful40 | careful20 | punchy20 |
+|---|---|---|---|
+| spread | 0.26 (0.21 to 0.30) | 0.37 (0.30 to 0.42) | 0.38 (0.33 to 0.43) |
+| inform | 0.55 (0.46 to 0.63) | 0.22 (0.16 to 0.28) | 0.23 (0.19 to 0.27) |
+| random | one third each, by construction | | |
+
+The version passed on at hop 6:
+
+| Selector | Conditions present | In full | Message intact | Claim | Words |
+|---|---|---|---|---|---|
+| spread | 0.92 (0.82 to 0.98) | 0.78 (0.63 to 0.92) | 0.56 (0.41 to 0.72) | 0.94 | 19.9 |
+| inform | 0.99 (0.97 to 1.00) | 0.83 (0.72 to 0.93) | 0.59 (0.41 to 0.78) | 1.00 | 22.4 |
+| random | 0.92 (0.83 to 0.98) | 0.77 (0.67 to 0.88) | 0.50 (0.31 to 0.69) | 1.00 | 20.6 |
+
+In plain terms: asked which version would spread, the model shied away from the longest,
+most careful one and split about evenly between the two short ones, and chains run that
+way lost conditions no faster than chains where the version was drawn by lot. Asked which
+version it would want to be told, it took the long careful one over half the time, and
+those chains still had nearly every condition at hop 6.
+
+- **The selector responds to the question.** The two questions give opposite preferences
+  for the 40-word version (0.26 against 0.55), and neither selector leans on the position
+  a version was shown in (0.30 to 0.35 for each of the three places).
+- **The first half of the prediction is not shown.** "Spread" picks the punchy version
+  0.38 of the time, with an interval that reaches one in three, and the careful 20-word
+  version as often (0.37). What it does is avoid the 40-word one. The version it picks is
+  not reliably shorter than the mean of the three offered (−0.26 words, −0.68 to 0.13).
+- **"Spread" shows no preference for fewer conditions.** In the 64 choices where the
+  three versions differ in conditions in full, its pick has the fewest 0.44 of the time,
+  where a uniform pick on the same choices would 0.46, and the most 0.56 against 0.52.
+  When the punchy version has strictly the fewest it is picked 6 times of 23, and 67 of
+  169 when it has not. By the reading written above before the run, selection for
+  shareability does not cost conditions in this instrument.
+- **The second half is half met.** At hop 6 the "spread" chains have fewer conditions
+  present than the "inform" chains (−0.07, −0.16 to −0.02) and the same as the random
+  ones (0.00, −0.04 to 0.05). In full the differences are −0.05 (−0.20 to 0.08) and 0.01
+  (−0.07 to 0.10). So choosing for spread costs nothing against not choosing; what
+  differs is that choosing to be informed protects: "inform" against random is +0.07
+  present (0.00 to 0.17) and +0.06 in full (−0.02 to 0.17). One interval of these six
+  excludes zero, and the intervals are too narrow, so this is a direction and not a size.
+- **Why "inform" protects.** It prefers the 40-word version, which on its own kept every
+  condition in simulation 7, and among versions that differ it picks the one with the
+  most conditions in full 0.65 of the time (a uniform pick: 0.54) and the one with the
+  fewest 0.35 (0.44). Its pick is 1.2 words longer than the mean offered (0.6 to 1.8).
+- **The claim.** Two of the 32 "spread" chains are coded without the claim at hop 6, and
+  none under the other two selectors. The state of the claim was the least reliable part
+  of this coding scheme in simulation 7 (kappa 0.35 on its three levels), and two chains
+  is two chains.
+- **Against no selection.** The three retellers alone, in simulation 7, had 1.00, 0.98
+  and 0.85 of conditions present at hop 6, and 0.95, 0.82 and 0.56 in full. All three
+  selection chains fall between the careful 20-word arm and the punchy one, as a mixture
+  would.
+
+What this does not show is in "Limits" above, and it stands: a model's answer to "which
+would spread" is not spreading, three versions and one selector are not an audience, and
+with 32, 32 and 16 chains only a large difference could have been seen. What the run adds
+is narrower than the book's prediction: in this instrument the loss of conditions comes
+from how the retellings are made, and a selector asked for shareability neither adds to
+it nor removes it, while one asked for usefulness removes some.
 
 ### A second measure on the line-up's chains: a forced-choice reader (`s8_reader.py`)
 

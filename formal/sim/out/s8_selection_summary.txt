@@ -1,0 +1,50 @@
+SELECTION  retellings 1440, coded 1440, choices 480; offered: careful40, careful20, punchy20
+
+== selector: spread   (192 choices, 192 with all three versions coded; chains by hop [32, 32, 32, 32, 32, 32]; 95% over topics, too narrow)
+picked, by kind of reteller: careful40 0.255 (0.214, 0.302), careful20 0.365 (0.302, 0.417), punchy20 0.38 (0.328, 0.432)
+picked, by position shown: {1: 0.349, 2: 0.302, 3: 0.349}
+picked minus mean offered: words -0.259 (-0.684, 0.132); conditions present -0.007 (-0.019, 0.002); in full 0.007 (-0.042, 0.049)
+when the three differ in conditions in full (64 choices): picked has the fewest 0.438 (0.321, 0.545) (a uniform pick: 0.458), the most 0.562 (0.449, 0.679) (a uniform pick: 0.521)
+picked when it has strictly the fewest conditions in full / when it has not: careful40 1 of 3 / 48 of 189; careful20 7 of 14 / 63 of 178; punchy20 6 of 23 / 67 of 169
+hop  present               in full               intact                claim                 words
+  1  0.99 (0.969, 1.0)     0.938 (0.854, 1.0)    0.844 (0.625, 1.0)    0.969 (0.906, 1.0)    22.531 (21.156, 23.938)
+  2  0.979 (0.958, 1.0)    0.927 (0.833, 0.99)   0.812 (0.656, 0.938)  0.938 (0.844, 1.0)    20.844 (19.281, 22.562)
+  3  0.958 (0.917, 0.99)   0.865 (0.781, 0.948)  0.656 (0.5, 0.844)    0.938 (0.875, 1.0)    20.219 (18.5, 22.031)
+  4  0.938 (0.854, 0.99)   0.844 (0.74, 0.948)   0.688 (0.5, 0.875)    0.969 (0.906, 1.0)    19.594 (17.875, 21.469)
+  5  0.938 (0.854, 0.99)   0.781 (0.625, 0.917)  0.531 (0.312, 0.75)   0.938 (0.844, 1.0)    19.906 (18.281, 21.531)
+  6  0.917 (0.823, 0.979)  0.781 (0.625, 0.917)  0.562 (0.406, 0.719)  0.938 (0.844, 1.0)    19.875 (17.688, 22.188)
+
+== selector: inform   (192 choices, 192 with all three versions coded; chains by hop [32, 32, 32, 32, 32, 32]; 95% over topics, too narrow)
+picked, by kind of reteller: careful40 0.547 (0.458, 0.63), careful20 0.219 (0.161, 0.281), punchy20 0.234 (0.188, 0.271)
+picked, by position shown: {1: 0.307, 2: 0.354, 3: 0.339}
+picked minus mean offered: words 1.205 (0.632, 1.79); conditions present 0.014 (-0.005, 0.035); in full 0.03 (0.003, 0.056)
+when the three differ in conditions in full (74 choices): picked has the fewest 0.351 (0.274, 0.426) (a uniform pick: 0.441), the most 0.649 (0.571, 0.727) (a uniform pick: 0.536)
+picked when it has strictly the fewest conditions in full / when it has not: careful40 4 of 9 / 101 of 183; careful20 4 of 14 / 38 of 178; punchy20 10 of 27 / 35 of 165
+hop  present               in full               intact                claim                 words
+  1  1.0 (1.0, 1.0)        0.969 (0.927, 1.0)    0.938 (0.844, 1.0)    1.0 (1.0, 1.0)        24.438 (21.875, 27.031)
+  2  0.979 (0.958, 1.0)    0.917 (0.865, 0.958)  0.781 (0.688, 0.875)  1.0 (1.0, 1.0)        23.094 (20.406, 26.062)
+  3  0.979 (0.958, 1.0)    0.927 (0.854, 0.979)  0.844 (0.719, 0.969)  1.0 (1.0, 1.0)        23.531 (21.125, 26.094)
+  4  0.979 (0.948, 1.0)    0.865 (0.802, 0.917)  0.656 (0.531, 0.781)  1.0 (1.0, 1.0)        22.688 (20.656, 25.0)
+  5  0.979 (0.948, 1.0)    0.917 (0.875, 0.958)  0.75 (0.625, 0.875)   1.0 (1.0, 1.0)        23.562 (21.469, 25.625)
+  6  0.99 (0.969, 1.0)     0.833 (0.719, 0.927)  0.594 (0.406, 0.781)  1.0 (1.0, 1.0)        22.375 (20.688, 24.25)
+
+== selector: random   (96 choices, 96 with all three versions coded; chains by hop [16, 16, 16, 16, 16, 16]; 95% over topics, too narrow)
+picked, by kind of reteller: careful40 0.333 (0.333, 0.333), careful20 0.333 (0.333, 0.333), punchy20 0.333 (0.333, 0.333)
+picked, by position shown: {1: 0.323, 2: 0.396, 3: 0.281}
+picked minus mean offered: words -0.118 (-0.542, 0.257); conditions present 0.007 (-0.007, 0.021); in full 0.01 (-0.007, 0.028)
+when the three differ in conditions in full (32 choices): picked has the fewest 0.438 (0.321, 0.531) (a uniform pick: 0.448), the most 0.562 (0.465, 0.682) (a uniform pick: 0.552)
+picked when it has strictly the fewest conditions in full / when it has not: careful40 0 of 1 / 32 of 95; careful20 3 of 6 / 29 of 90; punchy20 6 of 14 / 26 of 82
+hop  present               in full               intact                claim                 words
+  1  1.0 (1.0, 1.0)        0.938 (0.875, 1.0)    0.812 (0.625, 1.0)    1.0 (1.0, 1.0)        21.938 (19.5, 24.5)  
+  2  0.958 (0.896, 1.0)    0.875 (0.833, 0.938)  0.625 (0.5, 0.812)    1.0 (1.0, 1.0)        21.625 (19.438, 24.125)
+  3  0.958 (0.896, 1.0)    0.833 (0.75, 0.917)   0.562 (0.375, 0.75)   1.0 (1.0, 1.0)        20.438 (19.562, 21.438)
+  4  0.938 (0.854, 1.0)    0.792 (0.688, 0.875)  0.5 (0.312, 0.688)    1.0 (1.0, 1.0)        20.375 (18.938, 22.062)
+  5  0.917 (0.833, 1.0)    0.771 (0.646, 0.875)  0.562 (0.375, 0.75)   1.0 (1.0, 1.0)        20.188 (18.438, 21.938)
+  6  0.917 (0.833, 0.979)  0.771 (0.667, 0.875)  0.5 (0.312, 0.688)    1.0 (1.0, 1.0)        20.625 (17.812, 23.812)
+
+spread minus inform at hop 6: present -0.073 (-0.156, -0.021); full -0.052 (-0.198, 0.083); intact -0.031 (-0.344, 0.25); claim -0.062 (-0.156, 0.0); words -2.5 (-5.219, -0.188)
+
+spread minus random at hop 6: present 0.0 (-0.042, 0.052); full 0.01 (-0.073, 0.104); intact 0.062 (-0.062, 0.188); claim -0.062 (-0.156, 0.0); words -0.75 (-3.656, 2.156)
+
+inform minus random at hop 6: present 0.073 (0.0, 0.167); full 0.062 (-0.021, 0.167); intact 0.094 (-0.156, 0.312); claim 0.0 (0.0, 0.0); words 1.75 (-0.375, 3.406)
+without selection, simulation 7: {'careful20': {'hop': 6, 'present': 0.979, 'full': 0.819}, 'careful40': {'hop': 6, 'present': 1.0, 'full': 0.951}, 'punchy20': {'hop': 6, 'present': 0.854, 'full': 0.556}}

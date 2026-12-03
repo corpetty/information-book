@@ -429,7 +429,7 @@ Two questions survive as testable, and both belong to the book, not to the libra
 
 ### Simulations ([`sim/README.md`](sim/README.md))
 
-Seven simulations probe what the theorems leave open. None of it is evidence about people.
+Eight simulations probe what the theorems leave open. None of it is evidence about people.
 In short:
 
 - The chain law is exact for the fading hop and silent for hops that only move ideas
@@ -477,9 +477,15 @@ In short:
   from the first retelling and stay lower in proportion. A slowing after hop 8 is
   suggested and not shown. One chain of 224 was stopped at hop 5 by the provider's usage
   filter. A second instrument on the same retellings, a reader who must name the source
-  among four, gives the same factors and the same answer on near against far. Written and not yet run: selection, where three versions are offered at each hop and one is passed
+  among four, gives the same factors and the same answer on near against far. Also run: selection, where three versions are offered at each hop and one is passed
   on, by a selector asked what would spread or what it would want to be told, or by a
-  balanced random pick. No outcome of the line-up can contradict the chain law: its constant is a
+  balanced random pick. Asked what would spread, the selector avoided the longest careful
+  version, showed no preference for versions with fewer conditions, and its chains kept
+  as many conditions as chains picked by lot (0.92 present at hop 6 in both). Asked what
+  it would want to be told, it took the longest careful version over half the time and
+  its chains kept 0.99. So the book's prediction that selection for spread costs
+  conditions is not borne out against a random pick in this instrument, only against a
+  pick for usefulness. No outcome of the line-up can contradict the chain law: its constant is a
   worst case, and simulation 7 already found two sources that stay perfectly
   distinguishable, so for this reteller the bound says nothing. The line-up tests a model
   in which each condition fades on its own with one constant. On fake data its analysis is
@@ -1140,5 +1146,5 @@ Complexity/
     Causal.lean      Regulator.lean  Learning.lean  Channel.lean
     PrefixMachine.lean   universal prefix machine: optimality, invariance, subadditivity
 Audit.lean           axiom audit of every declaration
-sim/                 seven simulations of the retelling model and an eighth of which the coder's pilot, the line-up and its reader are run, with a report (sim/README.md)
+sim/                 eight simulations of the retelling model, with a report (sim/README.md)
 ```
