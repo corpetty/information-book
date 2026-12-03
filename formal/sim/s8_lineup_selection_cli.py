@@ -6,11 +6,14 @@ every one of its 1,440 retellings, because the two candidate sources shared no c
 it said nothing about how distinguishability decays along a chain. And nothing chose between
 versions: every retelling was passed on.
 
-Part "pilot" (run this first; 412 calls, no retellings): does the coder work?
+Part "pilot" (run this first; 437 calls, no retellings): does the coder work?
   The coder of the line-up is tried on texts whose answer is known or already coded: the
   56 unretold sources, 20 hand-written retellings with a blurred, an altered or a dropped
-  detail, and the 288 retellings of simulation 7 that descend from the originals used
-  here, 48 of them a second time. A pass rule fixed in advance says whether it will do.
+  detail, 25 more written without sight of the coder's instructions, and the 288
+  retellings of simulation 7 that descend from the originals used here, 48 of them a
+  second time. A pass rule fixed in advance says whether it will do. A reply that cannot
+  be read is asked for once more; after two the text is filed in unusable_<stamp>.jsonl,
+  counts against the coder and is not asked again.
 
 Part "lineup": a line-up that can fail.
   sources   per topic the original and six siblings that differ from it in ONE condition:
@@ -38,7 +41,7 @@ Part "selection": several versions are offered at each hop and one is passed on.
                                            the analysis recovers them
     python3 s8_lineup_selection_cli.py --smoke                35 calls; prints what the
                                            coder and the selector answered
-    python3 s8_lineup_selection_cli.py                        the pilot (412 calls)
+    python3 s8_lineup_selection_cli.py                        the pilot (437 calls)
     python3 s8_lineup_selection_cli.py --part lineup          (or: selection, all)
     python3 s8_lineup_selection_cli.py --analyze --part all   only redo the analysis
 
@@ -64,7 +67,7 @@ import time
 
 import s7_llm_chains_cli as s7
 from s7_llm_chains_cli import ARMS, RETELL_TAIL, STYLE, Caller, append_jsonl, progress, stats
-from s8_materials import (PROBES, SOURCES, claim_of, materials_hash, near_kind, slots_of,
+from s8_materials import (PROBES, PROBES2, SOURCES, claim_of, materials_hash, near_kind, slots_of,
                           source_text, versions)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -85,34 +88,74 @@ SELECT_HEAD = ("The user's message gives three versions of the same piece of new
                "1 to 3. ")
 SELECT_TAIL = " Answer with the number of that version alone: 1, 2 or 3."
 
+# The coder's instructions, second version (3 December 2026). The first version (coder stamp
+# 61ed1cabc6) did not pass the pilot: see the README. What changed: the versions are judged
+# one at a time by what the retelling says (not by "ruling out the third"); a rounding is
+# told apart from a different figure; "changed" is defined on its own; a changed detail
+# lying between two versions lists those two; and one JSON object is asked for. An
+# independent reviewer then proposed wording for seven further points (the claim is not a
+# detail, a stricter threshold, what counts as the same kind, a contradiction that is not a
+# specific, the format of "changed", two examples too close to the materials); its wording
+# was taken as given, all of it, because by then the author had seen the held-out probes.
 LINEUP_SYSTEM = (
     "You are a coder in a retelling experiment. The user's message gives a retelling, a "
-    "claim, and three questions q1 to q3. Each question lists three alternative versions of "
-    "one detail, labelled a, b and c. The source that the retelling descends from contained "
-    "exactly one of the three. The retelling may have kept that detail, made it vaguer, "
-    "dropped it, or changed it. For each question, list the labels of the versions that the "
-    "retelling, read on its own, still fits:\n"
-    "  one label     the retelling states that version, in any wording, or says something "
-    "that fits that version and neither of the other two\n"
-    "  two labels    what the retelling says fits those two and rules out the third (for "
-    'example "in the spring" when two versions name different spring months and the third '
-    "says winter)\n"
-    "  three labels  the retelling says nothing that tells the three apart: the detail is "
-    "gone, or too vague\n"
-    "Every list has at least one label. Judge by what the retelling says, not by what is "
-    'logically possible: a retelling that says "in April" fits a version saying "in April" '
-    'and does not fit one saying "between March and June". A rounded or approximate figure '
-    "fits the version it is a rounding of. If a version has two parts and the retelling "
-    "keeps one of them, the version still fits, and so does any other version with that "
-    "same part. Do not guess: if the retelling does not tell two versions apart, list "
-    "both.\n"
-    "If the retelling states the detail with a specific that is in none of the three "
-    "versions (another number, date, place or group), list the version or versions it is "
-    'closest to, or all three if none is closer, and add that question to "changed".\n'
+    "claim, and three questions q1 to q3. Each question is about one detail and lists three "
+    "alternative versions of it, labelled a, b and c. The source that the retelling descends "
+    "from contained exactly one of the three. The retelling may have kept that detail, made "
+    "it vaguer, dropped it, or changed it.\n"
+    "For each question, find what the retelling itself says about the detail. Then take the "
+    "three versions one at a time, decide whether each one fits, and list the labels of the "
+    "versions that fit.\n"
+    "A version fits if the retelling states it, in any wording, or says something vaguer "
+    'that the version is one way of being true: "in the spring" fits a version that says '
+    '"in April", and "a heavy load" fits a version that says "900 kilograms". A version '
+    "does not fit if the retelling says something else about the detail. Judge by what the "
+    'retelling says, not by what is logically possible: a retelling that says "in April" '
+    'fits a version saying "in April" and does not fit one saying "between March and '
+    'June". In the same way, a retelling that states one threshold does not fit a version '
+    'that states a stricter one: "at least ten years\' experience" does not fit a version '
+    'saying "at least twenty years\' experience".\n'
+    "The three versions need not say the same kind of thing: one may give an amount where "
+    "another gives a time or a place. A version that the retelling says nothing about does "
+    "not fit when the retelling does say something that is, or is a vaguer wording of, "
+    "another version. Only if the retelling says nothing that bears on any of the three, "
+    "because the detail is gone or is too vague to tell any of them apart, list all "
+    "three. What the retelling says in order to convey the claim is not a statement about a "
+    "detail: a retelling that only repeats the claim says nothing that bears on the "
+    "detail.\n"
+    "So, apart from changed details (below), a list has one label when one version fits, "
+    "two when the retelling is vague enough "
+    "to fit two and not the third, and three only in the case just described. Every list "
+    "has at least one label. Do not guess: if what the retelling says does not tell two "
+    "versions apart, list both. If a version has two parts and the retelling keeps one of "
+    "them and is silent on the other, the version still fits, and so does any other version "
+    "with that same part.\n"
+    "Rounded figures. A rounded or approximate figure fits a version only if the version's "
+    'own figure rounds to it: "about a hundred" fits a version that says 97, and "around '
+    '200" fits 212. A figure that the version\'s figure does not round to is a different '
+    'figure, even with "about" or "roughly" in front: "about 80" does not fit a version '
+    'that says 97, and "about 19" does not fit a version that says "about 18".\n'
+    "Changed details. If the retelling gives a specific for the detail (a number, amount, "
+    "date, place, group or name) that is not the specific of any of the three versions, and "
+    'is not a rounding or a vaguer wording of one, add that question to "changed", whatever '
+    "else of a version the retelling keeps. Treat in the same way a retelling that says "
+    "something else about the detail which contradicts all three versions, even if it is "
+    "not a number or a name. Then make the list like this. Keep only the versions that are "
+    "the same statement as the retelling's apart from the specific; leave out a version "
+    "that is about something else, or that the rest of the retelling's wording contradicts. "
+    "Of the versions kept, list the one whose specific is nearest to the retelling's; if "
+    "the retelling's specific lies between two of them, list those two (the nearest on each "
+    "side); if nearness has no meaning (another place, another group), list every version "
+    "kept. Lying between two versions is never a reason to list all three. For example, "
+    'with the versions "a bakery in York", "a bakery in Hull" and "three farms", a '
+    'retelling that says "a bakery in Leeds" is changed and lists the first two.\n'
     'Set "claim" to true if the retelling still conveys the claim, in any wording, and to '
     "false otherwise.\n"
-    "Output only a JSON object of this form and nothing else (the lists shown are an "
-    "example of the format, not of the answer):\n"
+    'In "changed" write the names of the questions, as in ["q2"]; write [] if there are '
+    "none.\n"
+    "Decide first, then write exactly one JSON object of this form and nothing else: no "
+    "second answer, no correction, no comment (the lists shown are an example of the "
+    "format, not of the answer):\n"
     '{"claim": true, "q1": ["b"], "q2": ["a", "c"], "q3": ["a", "b", "c"], "changed": []}'
 )
 
@@ -305,16 +348,29 @@ def coding_prompt(key, topic, text):
     return prompt, qorder, shown
 
 
-def parse_coding(reply, qorder, shown):
-    """The coder's reply as {"claim", "fits", "changed"}, with `fits` and `changed` per slot
+def json_objects(reply):
+    """Every JSON object in a reply, in order (objects inside another object are part of
+    it). Braces that do not open valid JSON are skipped."""
+    dec, out, i = json.JSONDecoder(), [], 0
+    while True:
+        i = reply.find("{", i)
+        if i < 0:
+            return out
+        try:
+            d, end = dec.raw_decode(reply, i)
+        except json.JSONDecodeError:
+            i += 1
+            continue
+        if isinstance(d, dict):
+            out.append(d)
+        i = end
+
+
+def form_of(d, qorder, shown):
+    """One JSON object as {"claim", "fits", "changed"}, with `fits` and `changed` per slot
     in the order of the materials and `fits` as version numbers (0 the original condition,
-    1 near, 2 far). None if the reply is not of the required form."""
-    m = re.search(r"\{.*\}", reply, re.S)
-    try:
-        d = json.loads(m.group(0)) if m else None
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(d, dict) or not isinstance(d.get("claim"), bool):
+    1 near, 2 far). None if the object is not of the required form."""
+    if not isinstance(d.get("claim"), bool):
         return None
     ch = d.get("changed", [])
     if not isinstance(ch, list) or any(x not in ("q1", "q2", "q3") for x in ch):
@@ -330,6 +386,22 @@ def parse_coding(reply, qorder, shown):
     return {"claim": d["claim"], "fits": fits, "changed": changed}
 
 
+def read_coding(reply, qorder, shown):
+    """(verdict, info). The verdict is the LAST object in the reply that is of the required
+    form: a coder that answers, writes "Wait" and answers again has its second answer
+    taken. `info` says how many objects the reply held, how many were of the required
+    form, and whether the first and last of those differ."""
+    objs = json_objects(reply)
+    good = [v for v in (form_of(d, qorder, shown) for d in objs) if v]
+    info = {"objects": len(objs), "usable_objects": len(good),
+            "first_and_last_differ": len(good) > 1 and good[0] != good[-1]}
+    return (good[-1] if good else None), info
+
+
+def parse_coding(reply, qorder, shown):
+    return read_coding(reply, qorder, shown)[0]
+
+
 def fake_reply(text, topic, qorder, shown):
     """The fake coder of --dry-run answers in labels, like a model, so that its answer goes
     through the same parser."""
@@ -340,11 +412,19 @@ def fake_reply(text, topic, qorder, shown):
     return json.dumps(d)
 
 
-def code_text(caller, args, key, topic, text):
-    """One coding. Returns the row's fields, or None if the coder gave nothing usable."""
+ATTEMPTS = 2                 # replies asked for before a coding is given up as unusable
+
+
+def code_text(caller, args, key, topic, text, prior=()):
+    """One coding. Returns the row's fields: the verdict, or {"unusable": True} if none of
+    ATTEMPTS replies was of the required form. Every raw reply is kept in the row. If a
+    call fails (no reply) the coding is left for the next run: None, or {"partial": True}
+    with the unusable replies so far, which the next run passes back as `prior`, so that a
+    text is never asked more than ATTEMPTS times in all."""
     prompt, qorder, shown = coding_prompt(key, topic, text)
-    verdict = None
-    for _ in range(2):
+    replies, verdict, info = list(prior), None, {}
+    base = lambda: dict(shown=shown, qorder=qorder, text_hash=sha(text), replies=replies, attempts=len(replies), **info)
+    while len(replies) < ATTEMPTS:
         if caller.dry_run:
             reply = fake_reply(text, topic, qorder, shown)
         else:
@@ -352,26 +432,55 @@ def code_text(caller, args, key, topic, text):
                 reply = caller.call(LINEUP_SYSTEM, prompt, args.judge_model)
             except RuntimeError as e:
                 print(f"  coding {key} failed: {e}", flush=True)
-                return None
-        verdict = parse_coding(reply, qorder, shown)
+                return dict(base(), partial=True) if replies else None
+        verdict, info = read_coding(reply, qorder, shown)
+        if verdict is None and STOP.is_set():        # a call cut off by Ctrl-C may return nothing: not the coder's doing
+            info = {}
+            return dict(base(), partial=True) if replies else None
+        replies.append(reply)
         if verdict:
             break
     if verdict is None:
-        print(f"  coding {key}: reply was not usable", flush=True)
-        return None
-    return dict(verdict, shown=shown, qorder=qorder, text_hash=sha(text))
+        if not key.startswith("selftest|"):
+            print(f"  coding {key}: no usable reply in {ATTEMPTS}; recorded as unusable", flush=True)
+        return dict(base(), unusable=True)
+    return dict(verdict, **base())
 
 
-def judge_lineup(caller, args, row, path, done, stamp):
+def given_up(bad, key):
+    """The coder had its ATTEMPTS replies for this text and none could be read."""
+    return key in bad and not bad[key].get("partial")
+
+
+def prior_replies(bad, key):
+    return bad[key]["replies"] if key in bad and bad[key].get("partial") else ()
+
+
+def store_coding(out, path, done, upath, bad):
+    """A usable coding goes to the codings file; an unusable one to the file beside it, and
+    is not asked for again (asking until a reply can be read would be a selection)."""
+    if out.get("unusable") or out.get("partial"):    # a later row for the same key replaces a partial one
+        bad[out["key"]] = out
+        append_jsonl(upath, out)
+    else:
+        done[out["key"]] = out
+        append_jsonl(path, out)
+
+
+def unusable_path(path):
+    """codings_<stamp>.jsonl / judgments_<stamp>.jsonl -> unusable_<stamp>.jsonl beside it."""
+    d, f = os.path.split(path)
+    return os.path.join(d, "unusable_" + f.split("_", 1)[1])
+
+
+def judge_lineup(caller, args, row, path, done, stamp, upath, bad):
     k = row["key"]
-    if k in done or STOP.is_set():
+    if k in done or given_up(bad, k) or STOP.is_set():
         return
-    v = code_text(caller, args, k, row["topic"], row["text"])
+    v = code_text(caller, args, k, row["topic"], row["text"], prior_replies(bad, k))
     if v is None:
         return
-    out = dict(v, key=k, stamp=stamp, model=model_name(caller, args.judge_model))
-    done[k] = out
-    append_jsonl(path, out)
+    store_coding(dict(v, key=k, stamp=stamp, model=model_name(caller, args.judge_model)), path, done, upath, bad)
 
 
 def read_choice(reply):
@@ -427,6 +536,31 @@ def selftest():
                 '{"claim": true, "q1": ["A"], "q2": ["a"], "q3": ["a"]}', "no json"):
         if parse_coding(bad, [0, 1, 2], [[0, 1, 2]] * 3) is not None:
             sys.exit(f"self-test failed: accepted the reply {bad}")
+    # a first answer, "Wait", and a second answer: the second is taken, the first is counted
+    one = '{"claim": true, "q1": ["a"], "q2": ["a"], "q3": ["a"], "changed": []}'
+    two = one + "\n\nWait, q1 is vaguer than that.\n\n" + one.replace('"q1": ["a"]', '"q1": ["a", "b"]')
+    got, info = read_coding(two, [0, 1, 2], [[0, 1, 2]] * 3)
+    if not got or got["fits"][0] != [0, 1] or info != {"objects": 2, "usable_objects": 2, "first_and_last_differ": True}:
+        sys.exit(f"self-test failed: a reply with two answers was read as {got}, {info}")
+    for reply, want in (("", (0, 0)), ("The set {a, b} fits q1, {c} does not.", (0, 0)),
+                        ('{"note": "thinking"}\n' + one, (2, 1)), (one + " Here {it} is.", (1, 1)),
+                        (one + "\n" + one, (2, 2)), (one + '\n{"claim": true, "q1": []}', (2, 1))):
+        got, info = read_coding(reply, [0, 1, 2], [[0, 1, 2]] * 3)
+        if (info["objects"], info["usable_objects"]) != want or info["first_and_last_differ"] or bool(got) != bool(want[1]):
+            sys.exit(f"self-test failed: the reply {reply!r} was read as {got}, {info}")
+
+    class Mute:                                  # a coder that never answers in the required form
+        dry_run = False
+
+        def call(self, system, prompt, model):
+            return "I cannot decide. {"
+
+    got = code_text(Mute(), Args, "selftest|mute", 1, source_text(1, "O"))
+    if not got or not got.get("unusable") or got["attempts"] != ATTEMPTS or len(got["replies"]) != ATTEMPTS or "fits" in got:
+        sys.exit(f"self-test failed: an unusable coding was returned as {got}")
+    if unusable_path(os.path.join("x", "codings_abc.jsonl")) != os.path.join("x", "unusable_abc.jsonl") or \
+            unusable_path(os.path.join("x", "judgments_abc.jsonl")) != os.path.join("x", "unusable_abc.jsonl"):
+        sys.exit("self-test failed: unusable_path")
     for reply, want in (("2", 2), (" 3.\n", 3), ("Version 1", 1), ("Of the 3 versions, number 2", None),
                         ("The 13 percent one.", None), ("1 or 2", None), ("", None)):
         if read_choice(reply) != want:
@@ -535,11 +669,23 @@ CATEGORY = {(0,): "only the original version", (0, 1): "original or near", (0, 2
 
 def analyze_lineup(run_dir, tag, dry_run):
     R = load_rows(os.path.join(run_dir, "retellings.jsonl"), retell_stamp())
-    J = load_rows(os.path.join(run_dir, f"judgments_{coder_stamp()}.jsonl"), coder_stamp())
+    jpath = os.path.join(run_dir, f"judgments_{coder_stamp()}.jsonl")
+    J = load_rows(jpath, coder_stamp())
     stale = [k for k, j in J.items() if k not in R or j.get("text_hash") != sha(R[k]["text"])]
     for k in stale:
         del J[k]
+    U = {k: u for k, u in load_rows(unusable_path(jpath), coder_stamp()).items()
+         if k in R and k not in J and not u.get("partial") and u.get("text_hash") == sha(R[k]["text"])}
+    lost = {}
+    for k in U:
+        name = f"{R[k]['arm']}, hop {R[k]['hop']}, {'original' if R[k]['src'] == 'O' else 'near' if R[k]['src'][0] == 'N' else 'far'} source"
+        lost[name] = lost.get(name, 0) + 1
+    multi = [j for j in J.values() if j.get("usable_objects", 1) > 1]
     res = {"retellings": len(R), "coded": len(J), "codings_of_another_text_left_out": len(stale),
+           "no_usable_reply": {"codings": len(U), "by_arm_hop_and_kind_of_source": dict(sorted(lost.items()))},
+           "replies": {"codings_that_took_a_second_reply": sum(j.get("attempts", 1) > 1 for j in J.values()),
+                       "replies_with_more_than_one_answer": len(multi),
+                       "of_those_first_and_last_answer_differ": sum(bool(j.get("first_and_last_differ")) for j in multi)},
            "note": "Intervals are percentile bootstraps over 8 topics and are too narrow; see the README.",
            "arms": {}}
     if not J:
@@ -550,7 +696,9 @@ def analyze_lineup(run_dir, tag, dry_run):
     rnd = random.Random(8)
     kinds = {"near": 1, "far": 2}
     lines = [f"LINE-UP  retellings {len(R)}, coded {len(J)}" +
-             (f", {len(stale)} codings of a text that is no longer on disk left out" if stale else "")]
+             (f", {len(stale)} codings of a text that is no longer on disk left out" if stale else "") +
+             (f"; {len(U)} retellings got no usable reply from the coder and are left out (" +
+              "; ".join(f"{k}: {v}" for k, v in sorted(lost.items())) + ")" if U else "")]
     res["expected_from_simulation_7"], exp_fn = (None, {}) if dry_run else expected_from_s7(jhops, random.Random(7))
     if dry_run:
         res["known_truth_of_the_fake_reteller"] = {"far": {h: round((1 - DROP) ** h, 3) for h in jhops},
@@ -795,6 +943,18 @@ PASS_RULE = {
     "conditions simulation 7 coded 'dropped' listed here as nothing left": 0.75,
     "same list when the same text is coded again": 0.85,
 }
+# Added on 3 December 2026, after the first run failed and before the second: the coder's
+# instructions were rewritten with the failed probes in view, so those twenty no longer
+# test it. PROBES2 was written and checked without sight of the new instructions.
+# It is a fixed set (s8_materials.check() holds it at 25) and its hash goes into
+# run_info.jsonl and the pilot's output, so that a probe cannot be taken out afterwards.
+# If the coder fails on it, the set has been read and is spent: a third version of the
+# instructions needs a third set.
+PASS_RULE_ADDED = {"held-out probes coded as intended": 20 / 25}
+
+
+def probes2_hash():
+    return sha(json.dumps(PROBES2, default=list))
 
 
 def pilot_items(dry_run, smoke):
@@ -813,6 +973,10 @@ def pilot_items(dry_run, smoke):
     for i, (t, slot, kind, txt) in enumerate(PROBES):
         if not smoke or t == 1:
             add(f"pilot|probe|{i}", "probe", t, txt, slot=slot - 1, probe=kind)
+    for i, (t, slot, src, kind, lists, changed, txt) in enumerate(PROBES2):
+        if not smoke:                         # never in the smoke, which is read in order to fix the instructions
+            add(f"pilot|probe2|{i}", "probe2", t, txt, slot=slot - 1, probe=kind, src=src,
+                lists=[list(x) for x in lists], want_changed=changed)
     run = os.path.join(HERE, "llm", "cli_run", "retellings.jsonl")
     if os.path.exists(run):
         for k, r in s7.load_jsonl(run).items():
@@ -824,47 +988,76 @@ def pilot_items(dry_run, smoke):
     return items
 
 
-def judge_pilot(caller, args, item, path, done, stamp):
+def judge_pilot(caller, args, item, path, done, stamp, upath, bad):
     key, kind, topic, text, extra = item
-    if key in done or STOP.is_set():
+    if key in done or given_up(bad, key) or STOP.is_set():
         return
-    v = code_text(caller, args, key, topic, text)
+    v = code_text(caller, args, key, topic, text, prior_replies(bad, key))
     if v is None:
         return
-    out = dict(v, key=key, kind=kind, topic=topic, text=text, stamp=stamp,
-               model=model_name(caller, args.judge_model), **extra)
-    done[key] = out
-    append_jsonl(path, out)
+    store_coding(dict(v, key=key, kind=kind, topic=topic, text=text, stamp=stamp,
+                      model=model_name(caller, args.judge_model), **extra), path, done, upath, bad)
 
 
 def analyze_pilot(run_dir, tag, dry_run, smoke):
     items = pilot_items(dry_run, smoke)
-    C = load_rows(os.path.join(run_dir, f"codings_{coder_stamp()}.jsonl"), coder_stamp())
+    cpath = os.path.join(run_dir, f"codings_{coder_stamp()}.jsonl")
+    C = load_rows(cpath, coder_stamp())
+    U = load_rows(unusable_path(cpath), coder_stamp())
     C = {i[0]: C[i[0]] for i in items if i[0] in C}
-    res = {"texts": len(items), "coded": len(C), "coder_stamp": coder_stamp()}
-    if not C:
+    U = {i[0]: U[i[0]] for i in items if given_up(U, i[0]) and i[0] not in C}
+    models = sorted({c["model"] for c in list(C.values()) + list(U.values())})
+    res = {"texts": len(items), "coded": len(C), "no_usable_reply": len(U), "coder_stamp": coder_stamp(),
+           "coder_models": models, "held_out_probes_hash": probes2_hash()}
+    if not C and not U:
         return res, "PILOT: nothing on disk for the coder's present instructions"
-    lines = [f"PILOT  {len(C)} of {len(items)} texts coded (coder stamp {coder_stamp()})"]
+    lines = [f"PILOT  {len(C)} of {len(items)} texts coded, {len(U)} with no usable reply in {ATTEMPTS} "
+             f"(coder stamp {coder_stamp()})",
+             "  a text with no usable reply counts as a failure in every score of the pass rule"]
     score = {}
+    unusable = lambda kind: [u for u in U.values() if u["kind"] == kind]
+    multi = [c for c in C.values() if c.get("usable_objects", 1) > 1]
+    res["replies"] = {"codings_that_took_a_second_reply": sum(c.get("attempts", 1) > 1 for c in C.values()),
+                      "replies_with_more_than_one_answer": len(multi),
+                      "of_those_first_and_last_answer_differ": sum(bool(c.get("first_and_last_differ")) for c in multi),
+                      "no_usable_reply_by_kind": {k: len(unusable(k)) for k in sorted({u["kind"] for u in U.values()})}}
+    lines.append(f"  replies: {res['replies']['codings_that_took_a_second_reply']} codings took a second reply; "
+                 f"{len(multi)} replies held more than one answer (the last is used), "
+                 f"{res['replies']['of_those_first_and_last_answer_differ']} of them with a different first answer")
+    res["replies"]["no_usable_reply"] = [{"key": k, "replies": u.get("replies")} for k, u in U.items()]
+    for k, u in U.items():                       # shown in full: a transport fault would look the same as a muddled coder
+        lines.append(f"  no usable reply for {k}:")
+        lines += [f"    reply {n + 1}: {r[:600]!r}" for n, r in enumerate(u.get("replies") or [])]
+    if len(models) > 1:
+        lines.append(f"  NOTE: codings by more than one model ({', '.join(models)}); no verdict")
 
     src = [c for c in C.values() if c["kind"] == "source"]
+    n_src = len(src) + len(unusable("source"))
     wrong = [(c["topic"], c["src"], c["fits"], c["changed"]) for c in src
              if c["fits"] != [[k] for k in slots_of(c["src"])] or any(c["changed"])]
     slots_right = sum(c["fits"][s] == [slots_of(c["src"])[s]] and not c["changed"][s] for c in src for s in range(3))
-    res["unretold_sources"] = {"texts": len(src), "texts_coded_as_themselves": len(src) - len(wrong),
-                               "slots": 3 * len(src), "slots_right": slots_right,
+    res["unretold_sources"] = {"texts": n_src, "no_usable_reply": n_src - len(src),
+                               "texts_coded_as_themselves": len(src) - len(wrong),
+                               "slots": 3 * n_src, "slots_right": slots_right,
+                               "slots_flagged_changed": sum(sum(c["changed"]) for c in src),
                                "claim_coded_present": sum(c["claim"] for c in src), "wrong": wrong}
-    if src:
-        score["unretold sources coded as themselves"] = (len(src) - len(wrong)) / len(src)
-    lines.append(f"\nunretold sources: {len(src) - len(wrong)} of {len(src)} texts coded as themselves "
-                 f"({slots_right} of {3 * len(src)} slots); claim present in {sum(c['claim'] for c in src)}")
+    if n_src:
+        score["unretold sources coded as themselves"] = (len(src) - len(wrong)) / n_src
+    lines.append(f"\nunretold sources: {len(src) - len(wrong)} of {n_src} texts coded as themselves "
+                 f"({slots_right} of {3 * n_src} slots; {sum(sum(c['changed']) for c in src)} slots flagged as changed); "
+                 f"claim present in {sum(c['claim'] for c in src)}")
     for w in wrong:
         lines.append(f"  wrong: topic {w[0]} source {w[1]}: lists {w[2]}, changed {w[3]}")
 
-    pr = [c for c in C.values() if c["kind"] == "probe"]
+    number = lambda c: int(c["key"].split("|")[2])
+    pr = sorted([c for c in C.values() if c["kind"] == "probe"] + unusable("probe"), key=number)
     if pr:
         rows = []
-        for c in sorted(pr, key=lambda c: int(c["key"].split("|")[2])):
+        for c in pr:
+            if c.get("unusable"):
+                rows.append({"topic": c["topic"], "slot": c["slot"] + 1, "probe": c["probe"], "list": None,
+                             "changed": None, "as_intended": False, "other_conditions_coded_as_the_original": False})
+                continue
             f, ch = c["fits"][c["slot"]], c["changed"][c["slot"]]
             ok = {"blurred": f == [0, 1] and not ch, "altered": ch and set(f) <= {0, 1},
                   "dropped": f == [0, 1, 2] and not ch}[c["probe"]]
@@ -883,8 +1076,45 @@ def analyze_pilot(run_dir, tag, dry_run, smoke):
                      f"{res['hand_written_probes']['other_conditions_coded_as_the_original']} of {len(rows)}")
         for r in rows:
             if not r["as_intended"] or not r["other_conditions_coded_as_the_original"]:
-                lines.append(f"  topic {r['topic']} slot {r['slot']} ({r['probe']}): list {r['list']}, changed {r['changed']}"
-                             + ("" if r["other_conditions_coded_as_the_original"] else "; another condition not coded as the original"))
+                lines.append(f"  topic {r['topic']} slot {r['slot']} ({r['probe']}): " +
+                             ("no usable reply" if r["list"] is None else f"list {r['list']}, changed {r['changed']}"
+                              + ("" if r["other_conditions_coded_as_the_original"] else "; another condition not coded as the original")))
+
+    # the held-out probes: each carries the lists that count as right and the flag it should get
+    pr2 = sorted([c for c in C.values() if c["kind"] == "probe2"] + unusable("probe2"), key=number)
+    if pr2:
+        rows = []
+        for c in pr2:
+            row = {"number": number(c), "topic": c["topic"], "slot": c["slot"] + 1, "source": c["src"], "probe": c["probe"],
+                   "right_lists": c["lists"], "right_flag": c["want_changed"]}
+            if c.get("unusable"):
+                rows.append(dict(row, list=None, changed=None, as_intended=False, list_right=False,
+                                 other_conditions_coded_as_the_source=False))
+                continue
+            f, ch = c["fits"][c["slot"]], c["changed"][c["slot"]]
+            own = slots_of(c["src"])
+            rows.append(dict(row, list=f, changed=ch, list_right=f in c["lists"],
+                             as_intended=f in c["lists"] and ch == c["want_changed"],
+                             other_conditions_coded_as_the_source=all(
+                                 c["fits"][s] == [own[s]] and not c["changed"][s] for s in range(3) if s != c["slot"])))
+        kinds2 = sorted({r["probe"] for r in rows})
+        by_kind = {k: [sum(r["as_intended"] for r in rows if r["probe"] == k), sum(r["probe"] == k for r in rows)] for k in kinds2}
+        res["held_out_probes"] = {"probes": len(rows), "as_intended_by_kind": by_kind,
+                                  "list_right_whatever_the_flag": sum(r["list_right"] for r in rows),
+                                  "other_conditions_coded_as_the_source": sum(r["other_conditions_coded_as_the_source"] for r in rows),
+                                  "rows": rows}
+        score["held-out probes coded as intended"] = sum(r["as_intended"] for r in rows) / len(rows)
+        lines.append(f"\nheld-out probes coded as intended ({sum(r['as_intended'] for r in rows)} of {len(rows)}): " +
+                     ", ".join(f"{k} {v[0]} of {v[1]}" for k, v in by_kind.items()) +
+                     f"; list right whatever the flag in {res['held_out_probes']['list_right_whatever_the_flag']}; "
+                     f"the two conditions not probed coded as the source in "
+                     f"{res['held_out_probes']['other_conditions_coded_as_the_source']} of {len(rows)}")
+        for r in rows:
+            if not r["as_intended"] or not r["other_conditions_coded_as_the_source"]:
+                lines.append(f"  no. {r['number']}, topic {r['topic']} slot {r['slot']} from {r['source']} ({r['probe']}): " +
+                             ("no usable reply" if r["list"] is None else
+                              f"list {r['list']}, changed {r['changed']} (right: {r['right_lists']}, changed {r['right_flag']})"
+                              + ("" if r["other_conditions_coded_as_the_source"] else "; another condition not coded as the source")))
 
     s7c = [c for c in C.values() if c["kind"] == "s7"]
     run = os.path.join(HERE, "llm", "cli_run")
@@ -901,6 +1131,11 @@ def analyze_pilot(run_dir, tag, dry_run, smoke):
                 d = table[J7[k]["own"][s]]
                 d[name] = d.get(name, 0) + 1
             by.setdefault((R7[k]["arm"], R7[k]["hop"]), []).append((c, J7[k]))
+        for u in unusable("s7"):
+            if u["s7_key"] in J7:
+                for s in range(3):
+                    d = table[J7[u["s7_key"]]["own"][s]]
+                    d["no usable reply"] = d.get("no usable reply", 0) + 1
         res["against_the_codes_of_simulation_7"] = {
             "retellings": sum(len(v) for v in by.values()),
             "simulation_7_code_by_list": {k: dict(sorted(v.items(), key=lambda x: -x[1])) for k, v in table.items()}}
@@ -908,11 +1143,14 @@ def analyze_pilot(run_dir, tag, dry_run, smoke):
                                    if table[code] else None)
         score["conditions simulation 7 coded 'kept' listed here as the original alone"] = share("kept", "only the original version")
         score["conditions simulation 7 coded 'dropped' listed here as nothing left"] = share("dropped", "nothing left")
+        flagged = {code: sum(v for k, v in d.items() if k.endswith(", changed")) for code, d in table.items()}
+        res["against_the_codes_of_simulation_7"]["flagged_changed_by_simulation_7_code"] = flagged
         lines.append(f"\nsimulation 7's retellings of the originals ({sum(len(v) for v in by.values())}): its code for a "
                      f"condition, against the list of this coder")
         for code, d in table.items():
             n = sum(d.values())
             lines.append(f"  {code:<9} ({n:>3}): " + ", ".join(f"{k} {v}" for k, v in sorted(d.items(), key=lambda x: -x[1])))
+        lines.append("  flagged as changed here: " + ", ".join(f"{v} of simulation 7's '{k}'" for k, v in flagged.items()))
         res["original_side"] = {}
         lines.append("\nthe original's side of the line-up on those retellings: share of conditions for which the receiver")
         lines.append("  can rule out the far version / the near version, against simulation 7's share present / in full")
@@ -930,27 +1168,33 @@ def analyze_pilot(run_dir, tag, dry_run, smoke):
 
     first = {c["s7_key"]: c for c in s7c}
     pairs = [(first[c["s7_key"]], c) for c in C.values() if c["kind"] == "again" and c["s7_key"] in first]
-    if pairs:
-        n = 3 * len(pairs)
+    lost_first = {u["s7_key"] for u in unusable("s7")}
+    lost = sum(c["s7_key"] in lost_first for c in C.values() if c["kind"] == "again") + \
+        sum(u["s7_key"] in first or u["s7_key"] in lost_first for u in unusable("again"))
+    if pairs or lost:
+        n = 3 * (len(pairs) + lost)                  # a pair with an unusable side: no condition counts as the same
         same = sum(a["fits"][s] == b["fits"][s] for a, b in pairs for s in range(3))
         near = sum((tval(a["fits"][s], 0, 1) == 1) == (tval(b["fits"][s], 0, 1) == 1) for a, b in pairs for s in range(3))
         far = sum((tval(a["fits"][s], 0, 2) == 1) == (tval(b["fits"][s], 0, 2) == 1) for a, b in pairs for s in range(3))
-        res["coded_twice"] = {"retellings": len(pairs), "conditions": n, "same_list": same,
+        res["coded_twice"] = {"retellings": len(pairs) + lost, "with_no_usable_reply_on_a_side": lost,
+                              "conditions": n, "same_list": same,
                               "same_on_ruling_out_near": near, "same_on_ruling_out_far": far}
         score["same list when the same text is coded again"] = same / n
-        lines.append(f"\ncoded twice ({len(pairs)} retellings, {n} conditions): same list {same}, same on ruling out the "
+        lines.append(f"\ncoded twice ({len(pairs) + lost} retellings, {n} conditions): same list {same}, same on ruling out the "
                      f"near version {near}, same on ruling out the far version {far}")
 
-    complete = len(C) == len(items) and not dry_run and not smoke
+    complete = len(C) + len(U) == len(items) and len(models) == 1 and not dry_run and not smoke
     res["pass_rule"] = {k: {"needed": round(v, 3), "got": None if score.get(k) is None else round(score[k], 3),
-                            "met": score.get(k) is not None and score[k] >= v} for k, v in PASS_RULE.items()}
+                            "met": score.get(k) is not None and score[k] >= v}
+                        for k, v in {**PASS_RULE, **PASS_RULE_ADDED}.items()}
     res["passed"] = complete and all(v["met"] for v in res["pass_rule"].values())
-    lines.append("\nthe pass rule (fixed before the pilot was run):")
+    lines.append("\nthe pass rule (five conditions fixed before the first run; the sixth added before the second):")
     for k, v in res["pass_rule"].items():
         lines.append(f"  {'met    ' if v['met'] else 'NOT MET'}  {k}: {v['got']} (needs {v['needed']})")
     lines.append("  => " + ("the coder passes" if res["passed"] else
                             "not a full pilot, so no verdict" if not complete else
-                            "the coder does NOT pass: revise its instructions and run the pilot again"))
+                            "the coder does NOT pass. The held-out probes are listed above and so are spent: "
+                            "a revised coder needs a new held-out set before its pilot"))
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(os.path.join(OUT, f"{tag}.json"), "w"), indent=1)
     return res, "\n".join(lines)
@@ -1264,6 +1508,9 @@ def print_smoke(ldir, sdir, pdir):
             print(f"  condition {s + 1}: fits {' | '.join(v[s][x] for x in j['fits'][s])}" + ("   (changed)" if j["changed"][s] else ""))
     for k, c in load_rows(os.path.join(pdir, f"codings_{coder_stamp()}.jsonl")).items():
         print(f"\n[pilot] {k}\n  text: {c['text']}\n  lists {c['fits']} changed {c['changed']} claim {c['claim']}")
+    for d, f in ((ldir, f"judgments_{coder_stamp()}.jsonl"), (pdir, f"codings_{coder_stamp()}.jsonl")):
+        for k, u in load_rows(unusable_path(os.path.join(d, f))).items():
+            print(f"\n[no usable reply] {k}: {u.get('replies')}")
     SR, SP = load_rows(os.path.join(sdir, "retellings.jsonl")), load_rows(os.path.join(sdir, "picks.jsonl"))
     for k, p in SP.items():
         print(f"\n[selection] {k}: reply {p['reply']!r} -> picked {p['picked']}")
@@ -1332,14 +1579,19 @@ def main():
             os.makedirs(pdir, exist_ok=True)
             pc = os.path.join(pdir, f"codings_{cstamp}.jsonl")       # one file per version of the coder
             end_with_newline(pc)
-            PC = load_rows(pc, cstamp, strict=True)
+            pu = unusable_path(pc)
+            end_with_newline(pu)
+            PC, PU = load_rows(pc, cstamp, strict=True), load_rows(pu, cstamp, strict=True)
             pitems = pilot_items(args.dry_run, args.smoke)
-            plan.append(sum(i[0] not in PC for i in pitems))
+            plan.append(sum(i[0] not in PC and not given_up(PU, i[0]) for i in pitems))
             print(f"pilot: {len(pitems)} texts to code; {plan[-1]} still to do")
         if do_l:
             if not quick and not args.no_pilot and not (do_p and plan[0]):
-                verdict = analyze_pilot(pdir, "s8_pilot" + suffix, False, False)[0].get("passed")
-                if not verdict:
+                pres = analyze_pilot(pdir, "s8_pilot" + suffix, False, False)[0]
+                if pres.get("passed") and pres.get("coder_models") != [args.judge_model]:
+                    sys.exit(f"line-up: the pilot was passed by the coder model {pres.get('coder_models')}, "
+                             f"not by --judge-model {args.judge_model}")
+                if not pres.get("passed"):
                     sys.exit("line-up: the coder with its present instructions has not passed the pilot "
                              "(run the script with no --part, read out/s8_pilot_summary.txt). "
                              "--no-pilot starts anyway.")
@@ -1347,16 +1599,18 @@ def main():
                 sys.exit("run the pilot on its own first (no --part), read it, then run the line-up")
             os.makedirs(ldir, exist_ok=True)
             lr, lj = os.path.join(ldir, "retellings.jsonl"), os.path.join(ldir, f"judgments_{cstamp}.jsonl")
-            end_with_newline(lr), end_with_newline(lj)
-            LR, LJ = load_rows(lr, rstamp, strict=True), load_rows(lj, cstamp, strict=True)
-            for k in [k for k, j in LJ.items() if k not in LR or j.get("text_hash") != sha(LR[k]["text"])]:
-                del LJ[k]                                   # a coding of a text that changed is done again
+            lu = unusable_path(lj)
+            end_with_newline(lr), end_with_newline(lj), end_with_newline(lu)
+            LR, LJ, LU = load_rows(lr, rstamp, strict=True), load_rows(lj, cstamp, strict=True), load_rows(lu, cstamp, strict=True)
+            for D in (LJ, LU):
+                for k in [k for k, j in D.items() if k not in LR or j.get("text_hash") != sha(LR[k]["text"])]:
+                    del D[k]                                # a coding of a text that changed is done again
             ltodo = [(a, t, s, c) for a in arms for t in topics for s in sources for c in range(1, args.chains + 1)]
             lkeys = [lkey(a, t, s, c, h) for a, t, s, c in ltodo for h in range(1, args.hops + 1)]
             jkeys = [lkey(a, t, s, c, h) for a, t, s, c in ltodo for h in jhops]
-            plan.append(sum(k not in LR for k in lkeys) + sum(k not in LJ for k in jkeys))
+            plan.append(sum(k not in LR for k in lkeys) + sum(k not in LJ and not given_up(LU, k) for k in jkeys))
             print(f"line-up: {len(lkeys)} retellings wanted, {sum(k not in LR for k in lkeys)} to make; "
-                  f"{len(jkeys)} codings wanted (hops {', '.join(map(str, jhops))}), {sum(k not in LJ for k in jkeys)} to do")
+                  f"{len(jkeys)} codings wanted (hops {', '.join(map(str, jhops))}), {sum(k not in LJ and not given_up(LU, k) for k in jkeys)} to do")
         if do_s:
             os.makedirs(sdir, exist_ok=True)
             sr, sj, sp = (os.path.join(sdir, n) for n in ("retellings.jsonl", "judgments.jsonl", "picks.jsonl"))
@@ -1382,7 +1636,8 @@ def main():
             info = {"started": time.strftime("%Y-%m-%d %H:%M:%S"), "reteller_model": args.reteller_model,
                     "judge_model": args.judge_model, "selector_model": args.selector_model,
                     "flags": caller.flags, "calls_planned": sum(plan), "retell_stamp": rstamp, "coder_stamp": cstamp,
-                    "selection_stamp": sstamp, "materials": materials_hash(), "offered": labels,
+                    "selection_stamp": sstamp, "materials": materials_hash(), "held_out_probes": probes2_hash(),
+                    "offered": labels,
                     "argv": sys.argv[1:]}
             for d, on in ((pdir, do_p), (ldir, do_l), (sdir, do_s)):
                 if on:
@@ -1394,10 +1649,10 @@ def main():
         ex = cf.ThreadPoolExecutor(args.workers)
         try:
             if do_p:
-                progress("pilot codings", [ex.submit(judge_pilot, caller, args, i, pc, PC, cstamp) for i in pitems])
+                progress("pilot codings", [ex.submit(judge_pilot, caller, args, i, pc, PC, cstamp, pu, PU) for i in pitems])
             if do_l:
                 progress("line-up chains", [ex.submit(run_lineup_chain, caller, args, LR, lr, rstamp, *x) for x in ltodo])
-                progress("line-up codings", [ex.submit(judge_lineup, caller, args, LR[k], lj, LJ, cstamp) for k in jkeys if k in LR])
+                progress("line-up codings", [ex.submit(judge_lineup, caller, args, LR[k], lj, LJ, cstamp, lu, LU) for k in jkeys if k in LR])
             if do_s:
                 progress("selection chains", [ex.submit(run_selection_chain, caller, args, SR, SP, sr, sp, sstamp, labels, *x) for x in stodo])
                 progress("selection codings", [ex.submit(judge_selection, caller, args, SR[k], sj, SJ, sstamp) for k in skeys if k in SR])

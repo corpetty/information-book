@@ -136,6 +136,47 @@ PROBES = [
     (8, 2, "dropped", "A four-day week reduces burnout, though the firms had all volunteered and weekly hours only fell from 38 to 34."),
 ]
 
+# Held-out probes, added on 3 December 2026 after the first pilot failed and the coder's
+# instructions were rewritten with the probes above in view. These were written by one
+# reader and checked by a second, neither of whom saw the coder's instructions (both were
+# language-model agents). The second was not told the intended answers. It gave the
+# intended answer on all 26 drafted; one was left out because it named another answer,
+# outside the lists counted as right, that a careful reader could give ("a few points"
+# for "about 3 points" against "about 5": both, or the first alone). 25 remain.
+#   (topic, probed slot (1-based), source the text descends from, kind,
+#    lists of version numbers that count as right for the probed slot,
+#    whether the probed slot should be flagged as changed, text)
+# Kinds as above, and: "rounded", the figure rounded in the ordinary way, still pointing at
+# one version and not to be flagged; "kept", the detail kept in other words. The two slots
+# not probed are stated as in the source.
+PROBES2 = [
+    (4, 2, 'N2', 'blurred', [[0, 1]], False, "The new bridge has cut commuting times by four minutes on average, but only for drivers coming from the north side, and the measurements were made over a holiday period."),
+    (2, 3, 'N3', 'blurred', [[0, 1]], False, "Coffee improves memory, but this has only been tested in mice, the dose was equal to eight cups a day, and the effect wore off again within hours."),
+    (4, 1, 'N1', 'blurred', [[0, 1]], False, "The new bridge has cut commuting times by an average of four minutes, but only for drivers coming from one particular side, and this was measured during the school holidays."),
+    (5, 1, 'F1', 'blurred', [[2]], False, "Vitamin D supplements prevent colds, but the benefit was found only in young children. The evidence pools 25 small trials of mixed quality, and it works out at one fewer cold a year for every 30 people."),
+    (7, 3, 'F3', 'blurred', [[2]], False, "The pesticide harms bees. This was seen in laboratory colonies, at doses ten times what bees would meet in fields, and the affected colonies went on to produce fewer queens."),
+    (8, 1, 'F1', 'blurred', [[2]], False, "A four-day week reduces burnout, according to a trial run in public-sector offices in a Nordic country, though it had no comparison group and weekly hours dropped only from 38 to 34."),
+    (6, 3, 'F3', 'blurred', [[2]], False, "The reading app helps children learn to read, but the children studied already had a private tutor, the test of the app ran for four weeks, and the gains did not last."),
+    (1, 1, 'N1', 'altered', [[0], [1], [0, 1]], True, "A daily twenty-minute walk lowers blood pressure. Only adults over 70 took part, in a small trial of 48 people lasting six weeks, and the drop was about 3 points, seen only in people not taking medication."),
+    (2, 2, 'O', 'altered', [[0], [1], [0, 1]], True, "Drinking coffee improves memory, though so far only mice have been tested, the dose was the equivalent of ten cups a day, and the effect faded after about two hours."),
+    (3, 3, 'N3', 'altered', [[0], [1], [0, 1]], True, "Working from home raises productivity: at one call-centre company in China, counting only staff who had volunteered for home working, the gain was 20 percent, mostly because people took fewer breaks."),
+    (5, 2, 'O', 'altered', [[0], [1], [0, 1]], True, "Vitamin D supplements prevent colds, but only in people who were deficient to start with. The finding pools 16 small trials of mixed quality and amounts to one fewer cold a year per 30 people."),
+    (2, 1, 'N1', 'altered', [[0], [1], [0, 1]], True, "Coffee improves memory, but so far it has only been tried in hamsters, at a dose equal to eight cups a day, and the effect had worn off after about two hours."),
+    (3, 2, 'O', 'altered', [[0], [1], [0, 1]], True, "Working from home raises productivity by 13 percent, mostly because of fewer breaks. The evidence is from one call-centre company in China, and only staff chosen by lottery to work from home were counted."),
+    (1, 3, 'O', 'altered', [[0], [1], [0, 1]], True, "A twenty-minute walk every day lowers blood pressure, according to a small six-week trial of 48 people, all of them over 65. The drop was about 2 points, and it appeared only in people not taking medication."),
+    (1, 2, 'F2', 'altered', [[2]], True, "A daily twenty-minute walk lowers blood pressure by about 3 points, but only in people not taking medication. The evidence is a survey of 20,000 adults over 65, so it cannot show cause."),
+    (4, 3, 'F3', 'altered', [[2]], True, "The new bridge has cut commuting times, but the saving appears only on weekday evenings, only drivers coming from the north side benefit, and the measurements were made in the school holidays."),
+    (6, 1, 'N2', 'dropped', [[0, 1, 2]], False, "The reading app helps children learn to read. It was tested over ten weeks, and it improved the children's letter recognition but did nothing for their understanding of stories."),
+    (3, 1, 'F3', 'dropped', [[0, 1, 2]], False, "Working from home raises productivity, but the study looked only at staff who had volunteered to work from home, and the gain had vanished again after six months."),
+    (7, 2, 'N1', 'dropped', [[0, 1, 2]], False, "The pesticide harms bees, although this was seen in greenhouse colonies, where it made foraging trips shorter but did not go as far as killing any colonies."),
+    (3, 3, 'N3', 'rounded', [[1]], False, "Working from home raises productivity by almost a third, mainly because people take fewer breaks, according to one call-centre company in China, where only staff who had volunteered for home working were included."),
+    (1, 3, 'F3', 'rounded', [[2]], False, "A daily twenty-minute walk lowers blood pressure. A small trial of 48 adults over 65, run for six weeks, found a drop of roughly ten points, though only in people who also cut down on salt."),
+    (5, 2, 'N2', 'rounded', [[1]], False, "Vitamin D supplements prevent colds, though only in people who were deficient to begin with, where they mean one fewer cold a year for every 30 people; this comes from pooling about ten small trials of mixed quality."),
+    (8, 3, 'N3', 'kept', [[1]], False, "A four-day week reduces burnout, but every firm in the trial had volunteered, no comparison group was used, and the working week only shrank from thirty-eight hours to thirty-six."),
+    (6, 2, 'F2', 'kept', [[2]], False, "The reading app helps children learn to read, although the children studied already had a private tutor, the app was only measured against having no teaching whatsoever, and it improved letter recognition, not understanding of stories."),
+    (7, 1, 'N1', 'kept', [[1]], False, "The pesticide harms bees. The finding is from colonies kept in a greenhouse, dosed at ten times what bees meet in fields; foraging trips got shorter, but no colonies were killed."),
+]
+
 
 def check():
     """The seven sources of a topic are distinct texts, the three versions of a slot are
@@ -151,6 +192,14 @@ def check():
     for t, s, kind, txt in PROBES:
         assert 1 <= t <= len(TOPICS) and 1 <= s <= 3 and kind in ("blurred", "altered", "dropped")
         assert not any(v in txt for v in versions(t)[s - 1]), (t, s)
+    for t, s, src, kind, lists, changed, txt in PROBES2:
+        assert 1 <= t <= len(TOPICS) and 1 <= s <= 3 and src in SOURCES, (t, s, src)
+        assert kind in ("blurred", "altered", "dropped", "rounded", "kept") and isinstance(changed, bool)
+        assert lists and all(x and list(x) == sorted(set(x)) and set(x) <= {0, 1, 2} for x in lists), (t, s, lists)
+        assert changed == (kind == "altered"), (t, s, kind)
+        assert not any(v in txt for vs in versions(t) for v in vs), (t, s)
+    assert len(PROBES2) == 25                      # a fixed set: the pass rule is 20 of these 25
+    assert len({p[-1] for p in PROBES2}) == len(PROBES2) and not {p[-1] for p in PROBES2} & {p[-1] for p in PROBES}
 
 
 check()

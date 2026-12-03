@@ -51,7 +51,7 @@ for it in range(a.first, a.first + a.runs):
                 s8.run_lineup_chain(caller, args, R, rp, s8.retell_stamp(), "careful10", t, src, c)
     for r in list(R.values()):
         if r["hop"] in jhops:
-            s8.judge_lineup(caller, args, r, jp, J, s8.coder_stamp())
+            s8.judge_lineup(caller, args, r, jp, J, s8.coder_stamp(), s8.unusable_path(jp), {})
     s8.seeded, s8.OUT = seeded, d
     with contextlib.redirect_stdout(io.StringIO()):
         res, _ = s8.analyze_lineup(d, "check", True)
