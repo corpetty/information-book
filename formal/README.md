@@ -468,10 +468,15 @@ In short:
 - Run: a pilot of the coder on texts whose answer is known, with a pass rule fixed in
   advance. Its first version failed on details altered to a figure in no version; a
   revised one passed on 3 December 2026, counting its last answer where it gave two (on
-  first answers it would have failed one condition). Written and not yet run: a line-up whose candidate sources differ in one condition (near: another
+  first answers it would have failed one condition). Run on the same day: a line-up whose candidate sources differ in one condition (near: another
   specific or another member of the same category; far: another condition of the same
   kind), 16 hops, so that the advantage can fall and its rate be compared between near and
-  far pairs; and selection, where three versions are offered at each hop and one is passed
+  far pairs. It fell: from 0.94 to 0.58 for far pairs and 0.73 to 0.45 for near ones in the
+  lossier arm, by the same factor per hop for both (about 0.97; 0.985 in the other arm),
+  where simulation 7 had led one to expect near pairs to go faster. Near pairs are lower
+  from the first retelling and stay lower in proportion. A slowing after hop 8 is
+  suggested and not shown. One chain of 224 was stopped at hop 5 by the provider's usage
+  filter. Written and not yet run: selection, where three versions are offered at each hop and one is passed
   on, by a selector asked what would spread or what it would want to be told, or by a
   balanced random pick. No outcome of the line-up can contradict the chain law: its constant is a
   worst case, and simulation 7 already found two sources that stay perfectly
@@ -1134,5 +1139,5 @@ Complexity/
     Causal.lean      Regulator.lean  Learning.lean  Channel.lean
     PrefixMachine.lean   universal prefix machine: optimality, invariance, subadditivity
 Audit.lean           axiom audit of every declaration
-sim/                 seven simulations of the retelling model and an eighth of which only the coder's pilot is run, with a report (sim/README.md)
+sim/                 seven simulations of the retelling model and an eighth of which the coder's pilot and the line-up are run, with a report (sim/README.md)
 ```

@@ -27,7 +27,7 @@ better than chance the best test on the outcome tells which one was sent (1 is c
 | 5 | What does the budget-against-tolerance curve look like for real text? | With a lexical distance the budget rises steadily across the usable range of tolerance, about one bit per 0.05. The book's claims need fewer balls than unstructured points, provably so at tolerance 0.2 and below |
 | 6 | What does a language model do as reteller? (pilot, 160 retellings) | It cuts the text at the first retelling and is noisy, not a fixed function. Conditions survived about as well as the claim. Its "erosion that stops after two hops" recurred at 20 words in the larger run and did not hold at a tighter limit or under other instructions |
 | 7 | The same with 1,440 retellings, three word limits and two other instructions | With words to spare almost no condition disappears in six hops (none at 40 words, 3 of 144 at 20), though some lose their specifics. Under a tight limit or a "punchy" instruction, a condition is lost at 2.6 to 2.8% per hop after the first and was still being lost at hops 4 to 6. In those two arms messages arriving intact fall to about one in ten, while by the coding the source stays identifiable in every one of the 1,440. The claim outlasts its conditions by 11 to 15 points there, and is never stripped of them. In one coder's sample, 16 of 150 retellings say something materially different from the source, 13 of them with every item still coded present; 11 of the 16 come from two originals |
-| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | The line-up and selection are not yet run. The coder's pilot is: its first version failed the pass rule fixed in advance, a revised one passed on 3 December 2026, on the reading of its replies fixed before that run (its last answer where it gave two). The script, its materials and what simulation 7 leads one to expect are in section 8. On fake data with known loss rates the line-up analysis recovers them without bias, with intervals that hold the truth about 90% of the time where they claim 95% |
+| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | It decays. Over 16 hops a receiver choosing between the original and a sibling that differs in one condition goes from an advantage of 0.94 to 0.58 under `careful10` and from 0.97 to 0.77 under `punchy20` when the sibling's condition is a different one, and from 0.73 to 0.45 and 0.91 to 0.73 when it is a near one. Near and far pairs fall by the same factor per hop (about 0.97 and 0.985 in the two arms); near pairs are lower from the first retelling and stay lower by the same proportion, which was not what simulation 7 led one to expect. A slowing after hop 8 is suggested and not shown. The condition blurs or goes; it almost never turns into the sibling's. One chain of 224 was stopped at hop 5 by the provider's usage filter. The coder that made these codes passed its pilot at the second attempt, on its last answer where it gave two; the line-up's figures barely move on first answers. Selection is not yet run |
 
 ## 1. How loose is the product law? (`s1_tightness.py`)
 
@@ -540,14 +540,15 @@ python3 s7_llm_chains_cli.py --analyze    # redo the first analysis of what is o
 python3 s7_more.py                        # the second pass: intervals, coding checks, second coder
 ```
 
-## 8. A coder pilot (run, passed at the second attempt), and, not yet run, a line-up that can fail and selection (`s8_materials.py`, `s8_lineup_selection_cli.py`)
+## 8. A coder pilot (passed at the second attempt), a line-up that can fail (run), and selection (not yet run) (`s8_materials.py`, `s8_lineup_selection_cli.py`)
 
 Simulation 7 left two gaps. The source of a retelling stayed identifiable in all 1,440
 retellings, because its two candidate sources shared no condition, so one surviving
 condition was enough. And nothing chose between versions: every retelling was passed on.
-This script has a part for each, and a pilot to run first. Only the pilot has been run
-with a model. What follows is the design, what simulation 7 leads one to expect, and checks on
-fake data. An independent reviewer went through the script twice before any call was
+This script has a part for each, and a pilot to run first. The pilot and the line-up have
+been run with a model; selection has not. What follows is the design, what simulation 7
+leads one to expect, checks on fake data, and after each part that has been run, what
+came out. An independent reviewer went through the script twice before any call was
 spent; what that changed is in the design below.
 
 ### Part "pilot": is the coder usable? (437 calls, no retellings)
@@ -824,6 +825,110 @@ the versions, plus a hash of the text coded. A coding whose text has changed is 
 again. The summary prints how many chains reached the last hop and names any cell with a
 coding missing. Ctrl-C, or any error, stops after the calls in flight.
 
+**Run, 3 December 2026** (reteller haiku, coder sonnet, coder stamp `838e181c22`): 3,573 of
+3,584 retellings and 1,788 of 1,792 codings, 5,363 model calls, $10.64 as reported by the
+CLI, about 85 minutes. Figure: `out/s8_lineup.png`; every number: `out/s8_lineup_summary.txt`.
+
+One chain stopped. Under `punchy20`, the second chain from the original of topic 7 (a
+pesticide and bees) ends at hop 5: the provider refused the next retelling under its usage
+policy, with the refusal tagged "bio". The sentence refused was "Lab bees fed tenfold field
+doses foraged less, yet their colonies still survived." A second run was refused the same
+way, and I did not reword the request to get round the filter. So `punchy20` has 111
+chains from hop 6 on, and at those hops the original of topic 7 has one chain where every
+other source has two. The summary names the cell. (`run_info.jsonl` has three lines: a
+start that stopped at the prompt before any call, the run, and the second run for this
+chain.)
+
+Advantage of the receiver who chooses between the original and one sibling, with
+intervals that resample the eight topics (read them as roughly 90% intervals, see above):
+
+| Arm | Pair | Hop 1 | Hop 4 | Hop 8 | Hop 16 | Factor per hop, all hops |
+|---|---|---|---|---|---|---|
+| careful10 | far | 0.94 (0.89 to 0.98) | 0.76 (0.64 to 0.88) | 0.70 (0.53 to 0.84) | 0.58 (0.44 to 0.72) | 0.971 (0.956 to 0.984) |
+| careful10 | near | 0.73 (0.59 to 0.85) | 0.60 (0.47 to 0.75) | 0.54 (0.44 to 0.67) | 0.45 (0.34 to 0.56) | 0.968 (0.955 to 0.978) |
+| punchy20 | far | 0.97 (0.93 to 1.00) | 0.89 (0.80 to 0.96) | 0.83 (0.71 to 0.94) | 0.77 (0.68 to 0.89) | 0.985 (0.978 to 0.993) |
+| punchy20 | near | 0.91 (0.82 to 0.98) | 0.83 (0.73 to 0.93) | 0.81 (0.72 to 0.90) | 0.73 (0.65 to 0.82) | 0.987 (0.980 to 0.993) |
+
+In plain terms: an advantage of 0.58 is a receiver who names the right one of the two
+sources 79 times in 100, where a coin gives 50. After sixteen retellings under
+`careful10` that receiver is right 79 times in 100 for a far pair and 72 for a near one;
+under `punchy20`, 89 and 86. With all seven sources to choose from, the share right falls
+from 0.86 to 0.59 and from 0.95 to 0.77 (chance is 0.14).
+
+- **The advantage falls, as it could not in simulation 7.** There the two candidate
+  sources shared no condition and stayed apart in every retelling. Here they share two of
+  three, and the one that differs is lost at about 3% per hop under `careful10` and 1.5%
+  under `punchy20`.
+- **Near and far pairs fall by the same factor.** The far factor minus the near factor is
+  0.003 (−0.008 to 0.014) under `careful10` and −0.002 (−0.006 to 0.002) under
+  `punchy20`. Simulation 7 led one to expect about 0.97 against 0.94, a gap of 0.03 that
+  the analysis found in 97% of fake runs; 0.03 is outside both intervals. Near pairs are
+  lower from the first retelling (0.73 against 0.94, and 0.91 against 0.97) and stay lower
+  in the same proportion: under `careful10` the near advantage is 0.78 of the far one at
+  hop 1 and 0.77 of it at hop 16. So most of the blurring that confuses near siblings
+  happens at the first retelling. After it, a condition goes at a rate that does not
+  depend on how close the sibling is. By the reading set out above that is forgetting
+  after one step of drift, and it is the outcome listed there as a surprise.
+- **The numeric near versions do not settle it.** They are the ones a vaguer wording can
+  cover, twelve pairs of the 24. Under `careful10` they fall faster (0.63 to 0.31, factor
+  0.955, 0.915 to 0.975) than the categorical ones (0.83 to 0.58, factor 0.977) and than
+  far pairs; under `punchy20` it is the other way round (numeric 0.83 to 0.73, factor
+  0.993; categorical 0.98 to 0.73, factor 0.982). The script gives no interval for those
+  differences and I read nothing into them.
+- **A slowing is suggested and not shown.** The factor fitted over hops 8 to 16 minus the
+  factor over hops 1 to 8 is positive in all four rows and its interval holds zero in all
+  four: `careful10` far 0.017 (−0.011 to 0.049), near 0.014 (−0.006 to 0.039); `punchy20`
+  far 0.011 (−0.009 to 0.035), near 0.003 (−0.008 to 0.014). The pooled estimate for
+  `careful10` far pairs excludes zero (0.023, 0.001 to 0.046), and this check excluded
+  zero in 10 to 14% of fake runs that had no slowing. There is no plateau: the advantage
+  is lower at hop 16 than at hop 8 in every row. One constant per hop is not rejected.
+- **Against the expectation written before the run.** Under `careful10`, far pairs are
+  below the expected value at all eight hops and outside the interval at hops 2 and 4
+  (−0.09, −0.17 to −0.01; −0.12, −0.21 to −0.04). Near pairs sit on their lower edge at
+  every hop: they are told apart about as often as the condition is there in full, and no
+  more. Under `punchy20`, far pairs are as expected up to hop 8 and above the constant-rate
+  forecast after it (+0.13 at hop 16, −0.02 to 0.26); near pairs are above their lower
+  edge at every hop, by 0.07 at hop 1 and by 0.42 (0.31 to 0.51) at hop 16, and reach
+  their upper edge from hop 8. The hop-16 forecast carried the loss rate of hops 1 to 6
+  forward; under `punchy20` that overstates the loss.
+- **What became of the original's condition** in the original's own chains (240 slots per
+  hop; 237 under `punchy20` from hop 6):
+
+  | | careful10, hop 1 | hop 16 | punchy20, hop 1 | hop 16 |
+  |---|---|---|---|---|
+  | only the original version still fits | 0.81 | 0.53 | 0.92 | 0.72 |
+  | the original or the near one | 0.10 | 0.17 | 0.04 | 0.09 |
+  | nothing left to tell them apart | 0.09 | 0.30 | 0.04 | 0.19 |
+  | the original or the far one | 0 | 1 slot | 0 | 0 |
+  | only a sibling's version (wrong) | 0 | 0 | 0 | 1 slot |
+  | flagged as changed | 0 | 0 | 0 | 3 slots |
+
+  The condition blurs or goes. As far as this coder sees it almost never becomes the
+  sibling's version or another specific; the pilot's coder missed some altered details,
+  so "almost never" is the coder's count.
+- **Pooling would have been wrong for near pairs under `careful10`.** The original's own
+  chains score 0.03 to 0.10 lower than the other four sources that hold the same
+  condition, with an interval excluding zero at five of the eight hops. The headline
+  figures do not pool, and the pooled ones should not be used for that row. For far pairs
+  and under `punchy20` the two agree, except far pairs under `careful10` at hop 12 (−0.04).
+- **The word limits were exceeded again.** Under `careful10`, 97% of first retellings
+  were over 10 words (mean 17.6) and 80% of sixteenth ones (12.7). Under `punchy20`, 51%
+  were over 20 words at hop 1 and 15% at hop 16. The "10-word" arm is a 13 to 18 word arm.
+- **The reteller is noisy.** Two chains from the same source began with the same
+  retelling in 2 of 56 cases in each arm, and at hop 16 their codings agree for a slot in
+  112 of 168 cases (`careful10`) and 116 of 165 (`punchy20`).
+- **The coder.** No coding was unusable and none needed a second reply. 36 of 1,788
+  replies held two answers, 21 of them with a different first answer. The analysis repeated
+  on first answers moves no advantage by more than about 0.02 and no all-hops factor by more
+  than 0.002. So the caveat on the pilot (it passed on last answers) matters little here.
+
+What this does not show. It is one model retelling and another model coding, in the two
+arms chosen because they lost most, on eight topics. The advantage is that of one cautious
+test and so a lower bound on what a receiver could do. And, as said above, no outcome
+bears on the chain law itself: the result is about a model in which each condition fades
+on its own at a constant rate, which the same factor early and late does not reject, and
+in which near and far pairs fade alike, which is what was found after the first hop.
+
 ### Part "selection": three versions offered, one passed on
 
 At each hop the current version is retold three times, once each under `careful40`,
@@ -929,6 +1034,8 @@ after `--limit 24`. That checks the plumbing and nothing else.
 | all, without the reader (`--part all`) | | | | 9,077 |
 | all, with the reader | | | | 11,125 |
 
+As run, the line-up made 3,573 retellings and 1,788 codings: one chain was stopped at hop 5
+(see the run above), which also takes 8 readings from the reader, leaving 2,040.
 Simulation 7 was 2,880 calls. Run the pilot first and read it before the rest; the
 line-up refuses to start otherwise. The parts run separately, and the script asks before
 starting. `--hops 8 --judge-hops all` gives the
