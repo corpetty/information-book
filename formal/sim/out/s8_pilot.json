@@ -1,0 +1,1042 @@
+{
+ "texts": 437,
+ "coded": 437,
+ "no_usable_reply": 0,
+ "coder_stamp": "838e181c22",
+ "coder_models": [
+  "sonnet"
+ ],
+ "held_out_probes_hash": "44694c154a",
+ "replies": {
+  "codings_that_took_a_second_reply": 1,
+  "replies_with_more_than_one_answer": 15,
+  "of_those_first_and_last_answer_differ": 12,
+  "no_usable_reply_by_kind": {},
+  "no_usable_reply": []
+ },
+ "unretold_sources": {
+  "texts": 56,
+  "no_usable_reply": 0,
+  "texts_coded_as_themselves": 56,
+  "slots": 168,
+  "slots_right": 168,
+  "slots_flagged_changed": 0,
+  "claim_coded_present": 56,
+  "wrong": []
+ },
+ "hand_written_probes": {
+  "probes": 20,
+  "as_intended_by_kind": {
+   "blurred": [
+    9,
+    10
+   ],
+   "altered": [
+    7,
+    8
+   ],
+   "dropped": [
+    2,
+    2
+   ]
+  },
+  "other_conditions_coded_as_the_original": 20,
+  "rows": [
+   {
+    "topic": 1,
+    "slot": 1,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 1,
+    "slot": 3,
+    "probe": "altered",
+    "list": [
+     1
+    ],
+    "changed": false,
+    "as_intended": false,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 2,
+    "slot": 2,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 2,
+    "slot": 3,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 3,
+    "slot": 3,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 3,
+    "slot": 1,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 4,
+    "slot": 3,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 4,
+    "slot": 1,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 5,
+    "slot": 2,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 5,
+    "slot": 3,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 6,
+    "slot": 2,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 6,
+    "slot": 2,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 7,
+    "slot": 2,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 7,
+    "slot": 2,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 8,
+    "slot": 3,
+    "probe": "blurred",
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "as_intended": false,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 8,
+    "slot": 3,
+    "probe": "altered",
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 2,
+    "slot": 1,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 3,
+    "slot": 1,
+    "probe": "blurred",
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 5,
+    "slot": 3,
+    "probe": "dropped",
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   },
+   {
+    "topic": 8,
+    "slot": 2,
+    "probe": "dropped",
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "as_intended": true,
+    "other_conditions_coded_as_the_original": true
+   }
+  ]
+ },
+ "held_out_probes": {
+  "probes": 25,
+  "as_intended_by_kind": {
+   "altered": [
+    8,
+    9
+   ],
+   "blurred": [
+    6,
+    7
+   ],
+   "dropped": [
+    3,
+    3
+   ],
+   "kept": [
+    3,
+    3
+   ],
+   "rounded": [
+    3,
+    3
+   ]
+  },
+  "list_right_whatever_the_flag": 24,
+  "other_conditions_coded_as_the_source": 25,
+  "rows": [
+   {
+    "number": 0,
+    "topic": 4,
+    "slot": 2,
+    "source": "N2",
+    "probe": "blurred",
+    "right_lists": [
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 1,
+    "topic": 2,
+    "slot": 3,
+    "source": "N3",
+    "probe": "blurred",
+    "right_lists": [
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "list_right": false,
+    "as_intended": false,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 2,
+    "topic": 4,
+    "slot": 1,
+    "source": "N1",
+    "probe": "blurred",
+    "right_lists": [
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 3,
+    "topic": 5,
+    "slot": 1,
+    "source": "F1",
+    "probe": "blurred",
+    "right_lists": [
+     [
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 4,
+    "topic": 7,
+    "slot": 3,
+    "source": "F3",
+    "probe": "blurred",
+    "right_lists": [
+     [
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 5,
+    "topic": 8,
+    "slot": 1,
+    "source": "F1",
+    "probe": "blurred",
+    "right_lists": [
+     [
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 6,
+    "topic": 6,
+    "slot": 3,
+    "source": "F3",
+    "probe": "blurred",
+    "right_lists": [
+     [
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 7,
+    "topic": 1,
+    "slot": 1,
+    "source": "N1",
+    "probe": "altered",
+    "right_lists": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     0,
+     1
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": false,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 8,
+    "topic": 2,
+    "slot": 2,
+    "source": "O",
+    "probe": "altered",
+    "right_lists": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 9,
+    "topic": 3,
+    "slot": 3,
+    "source": "N3",
+    "probe": "altered",
+    "right_lists": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     0
+    ],
+    "changed": true,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 10,
+    "topic": 5,
+    "slot": 2,
+    "source": "O",
+    "probe": "altered",
+    "right_lists": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 11,
+    "topic": 2,
+    "slot": 1,
+    "source": "N1",
+    "probe": "altered",
+    "right_lists": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 12,
+    "topic": 3,
+    "slot": 2,
+    "source": "O",
+    "probe": "altered",
+    "right_lists": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     0,
+     1
+    ],
+    "changed": true,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 13,
+    "topic": 1,
+    "slot": 3,
+    "source": "O",
+    "probe": "altered",
+    "right_lists": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     0
+    ],
+    "changed": true,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 14,
+    "topic": 1,
+    "slot": 2,
+    "source": "F2",
+    "probe": "altered",
+    "right_lists": [
+     [
+      2
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     2
+    ],
+    "changed": true,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 15,
+    "topic": 4,
+    "slot": 3,
+    "source": "F3",
+    "probe": "altered",
+    "right_lists": [
+     [
+      2
+     ]
+    ],
+    "right_flag": true,
+    "list": [
+     2
+    ],
+    "changed": true,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 16,
+    "topic": 6,
+    "slot": 1,
+    "source": "N2",
+    "probe": "dropped",
+    "right_lists": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 17,
+    "topic": 3,
+    "slot": 1,
+    "source": "F3",
+    "probe": "dropped",
+    "right_lists": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 18,
+    "topic": 7,
+    "slot": 2,
+    "source": "N1",
+    "probe": "dropped",
+    "right_lists": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     0,
+     1,
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 19,
+    "topic": 3,
+    "slot": 3,
+    "source": "N3",
+    "probe": "rounded",
+    "right_lists": [
+     [
+      1
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     1
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 20,
+    "topic": 1,
+    "slot": 3,
+    "source": "F3",
+    "probe": "rounded",
+    "right_lists": [
+     [
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 21,
+    "topic": 5,
+    "slot": 2,
+    "source": "N2",
+    "probe": "rounded",
+    "right_lists": [
+     [
+      1
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     1
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 22,
+    "topic": 8,
+    "slot": 3,
+    "source": "N3",
+    "probe": "kept",
+    "right_lists": [
+     [
+      1
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     1
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 23,
+    "topic": 6,
+    "slot": 2,
+    "source": "F2",
+    "probe": "kept",
+    "right_lists": [
+     [
+      2
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     2
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   },
+   {
+    "number": 24,
+    "topic": 7,
+    "slot": 1,
+    "source": "N1",
+    "probe": "kept",
+    "right_lists": [
+     [
+      1
+     ]
+    ],
+    "right_flag": false,
+    "list": [
+     1
+    ],
+    "changed": false,
+    "list_right": true,
+    "as_intended": true,
+    "other_conditions_coded_as_the_source": true
+   }
+  ]
+ },
+ "against_the_codes_of_simulation_7": {
+  "retellings": 288,
+  "simulation_7_code_by_list": {
+   "kept": {
+    "only the original version": 571,
+    "original or near": 8
+   },
+   "weakened": {
+    "only the original version": 92,
+    "original or near": 83,
+    "nothing left to tell them apart": 5,
+    "original or near, changed": 3
+   },
+   "dropped": {
+    "nothing left to tell them apart": 101,
+    "original or near, changed": 1
+   }
+  },
+  "flagged_changed_by_simulation_7_code": {
+   "kept": 0,
+   "weakened": 3,
+   "dropped": 1
+  }
+ },
+ "original_side": {
+  "careful10|1": {
+   "conditions": 72,
+   "rules_out_far": 0.917,
+   "s7_present": 0.917,
+   "rules_out_near": 0.778,
+   "s7_in_full": 0.722
+  },
+  "careful10|2": {
+   "conditions": 72,
+   "rules_out_far": 0.917,
+   "s7_present": 0.917,
+   "rules_out_near": 0.792,
+   "s7_in_full": 0.681
+  },
+  "careful10|3": {
+   "conditions": 72,
+   "rules_out_far": 0.861,
+   "s7_present": 0.861,
+   "rules_out_near": 0.722,
+   "s7_in_full": 0.653
+  },
+  "careful10|4": {
+   "conditions": 72,
+   "rules_out_far": 0.833,
+   "s7_present": 0.847,
+   "rules_out_near": 0.681,
+   "s7_in_full": 0.583
+  },
+  "careful10|5": {
+   "conditions": 72,
+   "rules_out_far": 0.806,
+   "s7_present": 0.806,
+   "rules_out_near": 0.667,
+   "s7_in_full": 0.583
+  },
+  "careful10|6": {
+   "conditions": 72,
+   "rules_out_far": 0.792,
+   "s7_present": 0.778,
+   "rules_out_near": 0.639,
+   "s7_in_full": 0.542
+  },
+  "punchy20|1": {
+   "conditions": 72,
+   "rules_out_far": 0.972,
+   "s7_present": 0.972,
+   "rules_out_near": 0.903,
+   "s7_in_full": 0.833
+  },
+  "punchy20|2": {
+   "conditions": 72,
+   "rules_out_far": 0.944,
+   "s7_present": 0.944,
+   "rules_out_near": 0.875,
+   "s7_in_full": 0.792
+  },
+  "punchy20|3": {
+   "conditions": 72,
+   "rules_out_far": 0.917,
+   "s7_present": 0.917,
+   "rules_out_near": 0.819,
+   "s7_in_full": 0.694
+  },
+  "punchy20|4": {
+   "conditions": 72,
+   "rules_out_far": 0.875,
+   "s7_present": 0.903,
+   "rules_out_near": 0.792,
+   "s7_in_full": 0.694
+  },
+  "punchy20|5": {
+   "conditions": 72,
+   "rules_out_far": 0.847,
+   "s7_present": 0.861,
+   "rules_out_near": 0.778,
+   "s7_in_full": 0.667
+  },
+  "punchy20|6": {
+   "conditions": 72,
+   "rules_out_far": 0.847,
+   "s7_present": 0.861,
+   "rules_out_near": 0.764,
+   "s7_in_full": 0.597
+  }
+ },
+ "coded_twice": {
+  "retellings": 48,
+  "with_no_usable_reply_on_a_side": 0,
+  "conditions": 144,
+  "same_list": 142,
+  "same_on_ruling_out_near": 142,
+  "same_on_ruling_out_far": 144
+ },
+ "pass_rule": {
+  "unretold sources coded as themselves": {
+   "needed": 0.964,
+   "got": 1.0,
+   "met": true
+  },
+  "hand-written probes coded as intended": {
+   "needed": 0.8,
+   "got": 0.9,
+   "met": true
+  },
+  "conditions simulation 7 coded 'kept' listed here as the original alone": {
+   "needed": 0.75,
+   "got": 0.986,
+   "met": true
+  },
+  "conditions simulation 7 coded 'dropped' listed here as nothing left": {
+   "needed": 0.75,
+   "got": 0.99,
+   "met": true
+  },
+  "same list when the same text is coded again": {
+   "needed": 0.85,
+   "got": 0.986,
+   "met": true
+  },
+  "held-out probes coded as intended": {
+   "needed": 0.8,
+   "got": 0.92,
+   "met": true
+  }
+ },
+ "passed": true
+}

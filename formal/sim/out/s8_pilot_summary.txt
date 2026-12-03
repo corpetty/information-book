@@ -1,0 +1,46 @@
+PILOT  437 of 437 texts coded, 0 with no usable reply in 2 (coder stamp 838e181c22)
+  a text with no usable reply counts as a failure in every score of the pass rule
+  replies: 1 codings took a second reply; 15 replies held more than one answer (the last is used), 12 of them with a different first answer
+
+unretold sources: 56 of 56 texts coded as themselves (168 of 168 slots; 0 slots flagged as changed); claim present in 56
+
+hand-written probes coded as intended: blurred 9 of 10, altered 7 of 8, dropped 2 of 2; the two conditions not probed coded as the original in 20 of 20
+  topic 1 slot 3 (altered): list [1], changed False
+  topic 8 slot 3 (blurred): list [0, 1, 2], changed False
+
+held-out probes coded as intended (23 of 25): altered 8 of 9, blurred 6 of 7, dropped 3 of 3, kept 3 of 3, rounded 3 of 3; list right whatever the flag in 24; the two conditions not probed coded as the source in 25 of 25
+  no. 1, topic 2 slot 3 from N3 (blurred): list [0, 1, 2], changed False (right: [[0, 1]], changed False)
+  no. 7, topic 1 slot 1 from N1 (altered): list [0, 1], changed False (right: [[0], [1], [0, 1]], changed True)
+
+simulation 7's retellings of the originals (288): its code for a condition, against the list of this coder
+  kept      (579): only the original version 571, original or near 8
+  weakened  (183): only the original version 92, original or near 83, nothing left to tell them apart 5, original or near, changed 3
+  dropped   (102): nothing left to tell them apart 101, original or near, changed 1
+  flagged as changed here: 0 of simulation 7's 'kept', 3 of simulation 7's 'weakened', 1 of simulation 7's 'dropped'
+
+the original's side of the line-up on those retellings: share of conditions for which the receiver
+  can rule out the far version / the near version, against simulation 7's share present / in full
+  arm        hop    n   rules out far   present (s7)   rules out near   in full (s7)
+  careful10    1   72           0.917          0.917            0.778          0.722
+  careful10    2   72           0.917          0.917            0.792          0.681
+  careful10    3   72           0.861          0.861            0.722          0.653
+  careful10    4   72           0.833          0.847            0.681          0.583
+  careful10    5   72           0.806          0.806            0.667          0.583
+  careful10    6   72           0.792          0.778            0.639          0.542
+  punchy20     1   72           0.972          0.972            0.903          0.833
+  punchy20     2   72           0.944          0.944            0.875          0.792
+  punchy20     3   72           0.917          0.917            0.819          0.694
+  punchy20     4   72           0.875          0.903            0.792          0.694
+  punchy20     5   72           0.847          0.861            0.778          0.667
+  punchy20     6   72           0.847          0.861            0.764          0.597
+
+coded twice (48 retellings, 144 conditions): same list 142, same on ruling out the near version 142, same on ruling out the far version 144
+
+the pass rule (five conditions fixed before the first run; the sixth added before the second):
+  met      unretold sources coded as themselves: 1.0 (needs 0.964)
+  met      hand-written probes coded as intended: 0.9 (needs 0.8)
+  met      conditions simulation 7 coded 'kept' listed here as the original alone: 0.986 (needs 0.75)
+  met      conditions simulation 7 coded 'dropped' listed here as nothing left: 0.99 (needs 0.75)
+  met      same list when the same text is coded again: 0.986 (needs 0.85)
+  met      held-out probes coded as intended: 0.92 (needs 0.8)
+  => the coder passes

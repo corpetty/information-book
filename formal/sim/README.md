@@ -27,7 +27,7 @@ better than chance the best test on the outcome tells which one was sent (1 is c
 | 5 | What does the budget-against-tolerance curve look like for real text? | With a lexical distance the budget rises steadily across the usable range of tolerance, about one bit per 0.05. The book's claims need fewer balls than unstructured points, provably so at tolerance 0.2 and below |
 | 6 | What does a language model do as reteller? (pilot, 160 retellings) | It cuts the text at the first retelling and is noisy, not a fixed function. Conditions survived about as well as the claim. Its "erosion that stops after two hops" recurred at 20 words in the larger run and did not hold at a tighter limit or under other instructions |
 | 7 | The same with 1,440 retellings, three word limits and two other instructions | With words to spare almost no condition disappears in six hops (none at 40 words, 3 of 144 at 20), though some lose their specifics. Under a tight limit or a "punchy" instruction, a condition is lost at 2.6 to 2.8% per hop after the first and was still being lost at hops 4 to 6. In those two arms messages arriving intact fall to about one in ten, while by the coding the source stays identifiable in every one of the 1,440. The claim outlasts its conditions by 11 to 15 points there, and is never stripped of them. In one coder's sample, 16 of 150 retellings say something materially different from the source, 13 of them with every item still coded present; 11 of the 16 come from two originals |
-| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | Not yet run. The script, its materials, a 412-call pilot of the coder with a pass rule fixed in advance, and what simulation 7 leads one to expect are in section 8. On fake data with known loss rates the line-up analysis recovers them without bias, with intervals that hold the truth about 90% of the time where they claim 95% |
+| 8 | Does the advantage decay when the candidate sources differ in one condition, and what does choosing between versions do? | The line-up and selection are not yet run. The coder's pilot is: its first version failed the pass rule fixed in advance, a revised one passed on 3 December 2026, on the reading of its replies fixed before that run (its last answer where it gave two). The script, its materials and what simulation 7 leads one to expect are in section 8. On fake data with known loss rates the line-up analysis recovers them without bias, with intervals that hold the truth about 90% of the time where they claim 95% |
 
 ## 1. How loose is the product law? (`s1_tightness.py`)
 
@@ -540,17 +540,17 @@ python3 s7_llm_chains_cli.py --analyze    # redo the first analysis of what is o
 python3 s7_more.py                        # the second pass: intervals, coding checks, second coder
 ```
 
-## 8. Written, not yet run: a coder pilot, a line-up that can fail, and selection (`s8_materials.py`, `s8_lineup_selection_cli.py`)
+## 8. A coder pilot (run, passed at the second attempt), and, not yet run, a line-up that can fail and selection (`s8_materials.py`, `s8_lineup_selection_cli.py`)
 
 Simulation 7 left two gaps. The source of a retelling stayed identifiable in all 1,440
 retellings, because its two candidate sources shared no condition, so one surviving
 condition was enough. And nothing chose between versions: every retelling was passed on.
-This script has a part for each, and a pilot to run first. None of it has been run with a
-model. What follows is the design, what simulation 7 leads one to expect, and checks on
+This script has a part for each, and a pilot to run first. Only the pilot has been run
+with a model. What follows is the design, what simulation 7 leads one to expect, and checks on
 fake data. An independent reviewer went through the script twice before any call was
 spent; what that changed is in the design below.
 
-### Part "pilot": is the coder usable? (412 calls, no retellings)
+### Part "pilot": is the coder usable? (437 calls, no retellings)
 
 The line-up below rests on one coder's reading of specifics, the judgement on which two
 model coders agreed only fairly in simulation 7 (kappa 0.69). The pilot tries that coder on
@@ -560,6 +560,7 @@ texts whose answer is known or already coded:
 - 20 hand-written retellings: 10 with a detail blurred ("older adults", "rodents"), 8 with
   a detail altered to a specific that is in no version ("about 4 points" between 3 and 5),
   and 2 with a detail left out;
+- 25 more hand-written retellings, added before the second run (below);
 - the 288 retellings of simulation 7 that descend from the originals used here
   (variant A, `careful10` and `punchy20`), which already carry that run's codes; the 48 of
   them at hop 6 are coded a second time with the questions in another order.
@@ -585,7 +586,7 @@ instructions and run the pilot again: codings are filed under a stamp of the cod
 instructions, so the new pilot starts clean, and the line-up will not start until the
 coder it would use has passed.
 
-**Run on 2 December 2026 (coder stamp `61ed1cabc6`): not passed.** Four of the five
+**First run, 2 December 2026 (coder stamp `61ed1cabc6`): not passed.** Four of the five
 conditions were met and the probes were not. Nothing after the pilot has been run.
 
 | | Needed | Got |
@@ -621,7 +622,71 @@ conditions were met and the probes were not. Nothing after the pilot has been ru
   from 0.90 to 0.75.
 
 The pilot was 428 model calls over two runs ($2.05 as the CLI reports it); the ten
-diagnostic calls are not in its files.
+diagnostic calls are not in its files. Its output is kept as `out/s8_pilot_61ed1cabc6.json`
+and `out/s8_pilot_summary_61ed1cabc6.txt`.
+
+**Second run, 3 December 2026 (coder stamp `838e181c22`): passed.** What was changed, all
+of it committed before any call was made:
+
+- The instructions. The versions are judged one at a time by what the retelling says,
+  where the first version asked what the retelling "rules out"; a rounding ("about a
+  hundred" for 97) is told apart from a different figure ("about 80"); "changed" is
+  defined on its own, whatever else of a version is kept; a changed detail lying between
+  two versions lists those two; what conveys the claim is not a statement about a detail.
+- The reading of replies. The coder is asked for one answer. Where a reply holds more than
+  one, the last that has the required form is used, and the row says so. Every raw reply
+  is kept. A text with no readable reply in two is filed apart, counts as a failure in
+  every score (the denominators are 56 and 20 whatever was coded), and is not asked again.
+- A sixth condition. The new instructions were written with the twenty probes in view, so
+  those no longer test them. `PROBES2` in `s8_materials.py` has 25 more: blurred, altered
+  and dropped details as before, figures rounded in the ordinary way, details kept in
+  other words, and descendants of the near and far sources as well as of the original.
+  The coder must get 20 of the 25.
+
+How far the held-out probes are held out. They were written by one language-model agent
+and checked by a second, neither shown the coder's instructions, the second not told the
+intended answers. It gave the intended answer on all 26 drafted; one was left out because
+it named a second answer a careful reader could give. So the set is one that a model
+finds clear, which favours a model coder. I wrote the instructions before the probes
+existed, and then read the probes. An independent reviewer of the revision then proposed
+wording on seven points; it reports having formed that wording before it saw the probes,
+and I took all of it as written, so as not to choose among its points with the probes in
+view. That is the weakest link in the claim that the set was unseen.
+
+| | Needed | Got |
+|---|---|---|
+| Unretold sources coded as themselves | 54 of 56 | 56 of 56 |
+| Hand-written probes coded as intended | 16 of 20 | 18 of 20 |
+| "Kept" in simulation 7, the original alone here | 75% | 98.6% (571 of 579) |
+| "Dropped" in simulation 7, nothing left here | 75% | 99.0% (101 of 102) |
+| Same list when coded again | 85% | 98.6% (142 of 144) |
+| Held-out probes coded as intended (added before this run) | 20 of 25 | 23 of 25 |
+
+- The pass depends on which answer is read. In 15 of the 437 replies the coder gave an
+  answer, then "Wait" and a second answer, although asked for one; in 12 the two differ.
+  Reading the last was fixed before the run, because the first run's coder had done the
+  same. Read on first answers, the twenty probes stand at 15 of 20, which fails, and the
+  held-out ones at 21 of 25, which passes; the other four conditions hold either way.
+  Second answers came on 7 of the 45 probes and on 8 of the 336 codings of simulation 7's
+  retellings, so about one line-up coding in forty should carry one. The line-up's summary
+  counts them, and the rows allow it to be scored again on first answers.
+- The four probes missed. "About 4 points", between 3 and 5, was listed as the near
+  version alone with no flag: a wrong list, the kind that counts against the original in
+  the line-up. "Hours fell only slightly" and "wore off again within hours" were listed
+  as all three, where the far version says another kind of thing. "Over 70", between 65
+  and 75, was listed as those two with no flag.
+- No text was left without a readable reply; one needed a second reply (the first gave an
+  empty list). No slot of the 56 sources was flagged as changed, none of the 579
+  conditions simulation 7 coded "kept", 3 of its 183 "weakened" and 1 of its 102
+  "dropped".
+- The original's side of the line-up on simulation 7's retellings reads as in the first
+  run: the far version can be ruled out for 0.92 of conditions at hop 1 and 0.79 at hop 6
+  at 10 words (0.97 and 0.85 under the punchy instruction), the near version for 0.78 and
+  0.64 (0.90 and 0.76).
+- The held-out probes are printed in the pilot's output and so are spent. A third version
+  of the coder would need a third set.
+
+This run was 439 model calls ($2.30 as the CLI reports it).
 
 ### Part "lineup": two sources that differ in one condition
 
@@ -856,13 +921,13 @@ after `--limit 24`. That checks the plumbing and nothing else.
 
 | Part | Retellings | Codings | Choices | Model calls |
 |---|---|---|---|---|
-| pilot | | 412 | | 412 |
+| pilot | | 437 | | 437 |
 | lineup | 3,584 | 1,792 | | 5,376 |
 | reader, on the line-up's retellings | | | 2,048 | 2,048 |
 | selection: spread and inform | 1,152 | 1,152 | 384 | 2,688 |
 | selection: random | 288 | 288 | | 576 |
-| all, without the reader (`--part all`) | | | | 9,052 |
-| all, with the reader | | | | 11,100 |
+| all, without the reader (`--part all`) | | | | 9,077 |
+| all, with the reader | | | | 11,125 |
 
 Simulation 7 was 2,880 calls. Run the pilot first and read it before the rest; the
 line-up refuses to start otherwise. The parts run separately, and the script asks before
@@ -874,7 +939,7 @@ line-up at 3,584 calls; `--chains`, `--arms`, `--sel-chains`, `--random-chains`,
 python3 s8_materials.py --texts                          # the versions and the 56 source texts
 python3 s8_lineup_selection_cli.py --dry-run --part all  # no model calls; checks the analysis
 python3 s8_lineup_selection_cli.py --smoke               # 35 calls; prints every answer in full
-python3 s8_lineup_selection_cli.py                       # the pilot, 412 calls
+python3 s8_lineup_selection_cli.py                       # the pilot, 437 calls
 python3 s8_lineup_selection_cli.py --part lineup         # 5,376 calls
 python3 s8_reader.py --limit 24                          # a first 24 readings of the line-up, to look at
 python3 s8_reader.py                                     # the rest of the 2,048 readings

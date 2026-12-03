@@ -465,8 +465,10 @@ In short:
   chains suggested the erosion stops after two hops, which recurred at its 20-word limit
   and not at a tighter one, and that claims stated last are the ones cut, which was not
   confirmed. None of this says anything about people.
-- Written and not yet run: a pilot of the coder on texts whose answer is known (412
-  calls, with a pass rule fixed in advance); a line-up whose candidate sources differ in one condition (near: another
+- Run: a pilot of the coder on texts whose answer is known, with a pass rule fixed in
+  advance. Its first version failed on details altered to a figure in no version; a
+  revised one passed on 3 December 2026, counting its last answer where it gave two (on
+  first answers it would have failed one condition). Written and not yet run: a line-up whose candidate sources differ in one condition (near: another
   specific or another member of the same category; far: another condition of the same
   kind), 16 hops, so that the advantage can fall and its rate be compared between near and
   far pairs; and selection, where three versions are offered at each hop and one is passed
@@ -1132,5 +1134,5 @@ Complexity/
     Causal.lean      Regulator.lean  Learning.lean  Channel.lean
     PrefixMachine.lean   universal prefix machine: optimality, invariance, subadditivity
 Audit.lean           axiom audit of every declaration
-sim/                 seven simulations of the retelling model and an eighth not yet run, with a report (sim/README.md)
+sim/                 seven simulations of the retelling model and an eighth of which only the coder's pilot is run, with a report (sim/README.md)
 ```
